@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: lrr-api
+  namespace: loan-risk
+spec:
+  selector: { app: lrr-api }
+  ports: [{ name: http, port: 80, targetPort: http }]

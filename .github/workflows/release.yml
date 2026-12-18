@@ -1,0 +1,74 @@
+name: Release
+
+# Change-managed release: a version tag (vX.Y.Z) must pass the gate (full test suite)
+# before the container image is published, an SBOM generated and the release notes cut.
+
+on:
+  push:
+    tags: ["v*.*.*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  gate:
+    name: Release gate · tests must pass
+    runs-on: ubuntu-latest
+    env: { LLM_DISABLED: "1" }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.14", cache: pip }
+      - run: sudo apt-get update -q && sudo apt-get install -y -q gnucobol
+      - run: pip install -e ".[dev]"
+      - run: ruff check src tests && mypy src && pytest
+      - name: Version tag matches the package version
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          pkg=$(python -c "import loan_risk; print(loan_risk.__version__)")
+          [ "v$pkg" = "${GITHUB_REF_NAME}" ] || { echo "tag ${GITHUB_REF_NAME} != package v$pkg"; exit 1; }
+
+  publish:
+    name: Image, SBOM and release notes
+    needs: gate
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Image name
+        id: img
+        run: echo "name=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          push: true
+          tags: |
+            ${{ steps.img.outputs.name }}:${{ github.ref_name }}
+            ${{ steps.img.outputs.name }}:latest
+          labels: org.opencontainers.image.version=${{ github.ref_name }}
+      - name: Software bill of materials
+        uses: anchore/sbom-action@v0
+        with:
+          image: ${{ steps.img.outputs.name }}:${{ github.ref_name }}
+          format: spdx-json
+          output-file: sbom.spdx.json
+      - name: Release notes from CHANGELOG
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          ver="${GITHUB_REF_NAME#v}"
+          awk -v v="$ver" '$0 ~ "^## \\[" v "\\]" {f=1; next} /^## \[/ {f=0} f' CHANGELOG.md > notes.md
+          echo -e "\n**Container:** \`${{ steps.img.outputs.name }}:${GITHUB_REF_NAME}\`" >> notes.md
+      - uses: softprops/action-gh-release@v3
+        if: startsWith(github.ref, 'refs/tags/')
+        with:
+          body_path: notes.md
+          files: sbom.spdx.json

@@ -1,0 +1,51 @@
+# Full local stack: API on PostgreSQL, scraped by Prometheus, visualised in Grafana.
+#   docker compose up -d --build
+#   API http://localhost:8000/docs · Prometheus http://localhost:9090 · Grafana http://localhost:3000
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: lrr
+      POSTGRES_PASSWORD: lrr-local-only
+      POSTGRES_DB: lrr
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lrr -d lrr"]
+      interval: 3s
+      retries: 20
+    volumes: [pgdata:/var/lib/postgresql/data]
+
+  api:
+    build: .
+    image: loan-risk-reporter:local
+    environment:
+      DATABASE_URL: postgresql+psycopg://lrr:lrr-local-only@db:5432/lrr
+      APP_ENV: local
+    ports: ["8000:8000"]
+    depends_on:
+      db: { condition: service_healthy }
+
+  prometheus:
+    image: prom/prometheus:latest
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --web.enable-lifecycle
+    volumes:
+      - ./observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./observability/alerts.yml:/etc/prometheus/alerts.yml:ro
+    ports: ["9090:9090"]
+    depends_on: [api]
+
+  grafana:
+    image: grafana/grafana:latest
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/loan-risk.json
+    volumes:
+      - ./observability/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./observability/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    ports: ["3000:3000"]
+    depends_on: [prometheus]
+
+volumes:
+  pgdata:

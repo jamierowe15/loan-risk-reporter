@@ -1,0 +1,16 @@
+# Only pods in the namespace (and the ingress controller) may reach the API.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: lrr-api-ingress
+  namespace: loan-risk
+spec:
+  podSelector:
+    matchLabels: { app: lrr-api }
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector: {}
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: ingress-nginx }
+      ports: [{ port: 8000 }]

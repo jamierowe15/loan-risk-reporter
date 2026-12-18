@@ -1,0 +1,107 @@
+name: Mainframe nightly network (LRRNIGHT)
+
+# The CA-7 job network from mainframe/schedule/ca7-jobflow.yaml expressed as dependent
+# jobs: a job only starts when its predecessors end with RC <= 4, exactly like CA-7
+# requirements, and the whole network runs on the 02:00 Toronto weekday calendar.
+
+on:
+  schedule:
+    - cron: "0 7 * * 1-5"   # 02:00 America/Toronto (EST)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  LRRSORT:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: DFSORT - sort loan master by key (OPTION EQUALS)
+        working-directory: mainframe
+        run: |
+          mkdir -p work
+          python3 tools/dfsort_sim.py sort --sysin sortcards/SORTKEY.txt \
+            --sortin ../data/loans.fb80.dat --sortout work/LOANS.SORTED
+      - uses: actions/upload-artifact@v7
+        with: { name: sorted, path: mainframe/work/LOANS.SORTED }
+
+  LRRCALC:
+    needs: LRRSORT
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with: { name: sorted, path: mainframe/work }
+      - run: sudo apt-get update -q && sudo apt-get install -y -q gnucobol
+      - name: COBOL LNRISK - validate and calculate expected loss
+        working-directory: mainframe
+        run: |
+          cobc -x -std=ibm -I copybooks -o work/lnrisk cobol/LNRISK.cbl
+          set +e
+          LOANIN=work/LOANS.SORTED RPTOUT=work/LNRISK.RPT REJOUT=work/LNRISK.REJ SUMOUT=work/LNRISK.SUM ./work/lnrisk
+          rc=$?
+          echo "LNRISK ended RC=$rc"
+          [ "$rc" -le 4 ]   # MAXCC 4: warnings allowed, anything higher abends the network
+      - uses: actions/upload-artifact@v7
+        with:
+          name: calc
+          path: |
+            mainframe/work/LNRISK.RPT
+            mainframe/work/LNRISK.REJ
+            mainframe/work/LNRISK.SUM
+
+  LRRCNT:
+    needs: LRRSORT
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with: { name: sorted, path: mainframe/work }
+      - name: ICETOOL OCCUR - control totals by rating
+        working-directory: mainframe
+        run: |
+          python3 tools/dfsort_sim.py occur --sortin work/LOANS.SORTED --list work/RTGCNT.LST --on 28,1
+          cat work/RTGCNT.LST
+
+  LRRHIRSK:
+    needs: LRRCALC
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with: { name: sorted, path: mainframe/work }
+      - name: DFSORT INCLUDE - high-risk watch-list
+        working-directory: mainframe
+        run: python3 tools/dfsort_sim.py sort --sysin sortcards/HIGHRISK.txt --sortin work/LOANS.SORTED --sortout work/HIGHRISK.DAT
+
+  LRRRECON:
+    needs: [LRRCALC, LRRCNT]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.14" }
+      - uses: actions/download-artifact@v8
+        with: { name: calc, path: mainframe/work }
+      - run: pip install -e .
+      - name: Reconcile COBOL totals with the online engine
+        run: |
+          lrr batch --out out
+          python mainframe/tools/reconcile.py --sum mainframe/work/LNRISK.SUM \
+            --rej mainframe/work/LNRISK.REJ --report out/risk_report.json --out out/RECON.json
+
+  LRRRPT:
+    needs: [LRRHIRSK, LRRRECON]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v8
+        with: { name: calc, path: work }
+      - name: Network complete - publish the print report to the run summary
+        run: |
+          {
+            echo "## LRRNIGHT complete"
+            echo '```'
+            fold -w 133 work/LNRISK.RPT | cut -c2- | tail -8
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

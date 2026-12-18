@@ -1,0 +1,210 @@
+name: Platform pipeline
+
+# Builds every part of the platform, runs the batch, the AI analyst, the DR drills and the
+# chaos test, then publishes the dashboard, docs, API reference and ops console to GitHub Pages.
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 10 * * 1"   # weekly refresh, Mondays 05:17 Toronto
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pipeline
+  cancel-in-progress: false
+
+env:
+  PYTHON_VERSION: "3.14"
+
+jobs:
+  batch:
+    name: Risk batch · PostgreSQL + AI analyst
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      models: read          # lets the AI analyst call GitHub Models with GITHUB_TOKEN
+    services:
+      postgres:
+        image: postgres:17
+        env: { POSTGRES_USER: lrr, POSTGRES_PASSWORD: lrr-ci-only, POSTGRES_DB: lrr }
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U lrr" --health-interval 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: { python-version: "${{ env.PYTHON_VERSION }}", cache: pip }
+      - run: pip install -e .
+      - name: Ingest, validate and load the loan book
+        run: lrr batch --database postgresql+psycopg://lrr:lrr-ci-only@localhost:5432/lrr --out out
+      - name: AI committee summary (guardrailed)
+        env: { GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }
+        run: lrr narrative
+      - name: AI evaluation suite
+        env: { GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }
+        run: lrr evals
+      - name: Capability matrix
+        run: python scripts/verify_capabilities.py
+      - uses: actions/upload-artifact@v7
+        with: { name: batch, path: out/ }
+
+  mainframe:
+    name: Mainframe batch · COBOL + DFSORT + CA-7 network
+    needs: batch
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: { python-version: "${{ env.PYTHON_VERSION }}" }
+      - run: sudo apt-get update -q && sudo apt-get install -y -q gnucobol && pip install pyyaml
+      - uses: actions/download-artifact@v8
+        with: { name: batch, path: out }
+      - name: Compile LNRISK
+        working-directory: mainframe
+        run: mkdir -p work && cobc -x -std=ibm -I copybooks -o work/lnrisk cobol/LNRISK.cbl
+      - name: Run network LRRNIGHT
+        working-directory: mainframe
+        run: python tools/ca7_sim.py schedule/ca7-jobflow.yaml
+      - uses: actions/upload-artifact@v7
+        with: { name: mainframe, path: out/mainframe/ }
+
+  api:
+    name: API · smoke, traffic, logs, health
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: { python-version: "${{ env.PYTHON_VERSION }}", cache: pip }
+      - run: pip install -e .
+      - run: ./scripts/api_smoke.sh
+      - name: Network path check
+        run: lrr netcheck https://github.com https://jamierowe15.github.io --out out/netcheck.json || true
+      - uses: actions/upload-artifact@v7
+        with:
+          name: api
+          path: |
+            out/status.json
+            out/logs_analysis.json
+            out/openapi.json
+            out/netcheck.json
+
+  dr-drills:
+    name: Resilience · backup, PITR, failover drills
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: { python-version: "${{ env.PYTHON_VERSION }}", cache: pip }
+      - name: PostgreSQL server binaries
+        run: ls /usr/lib/postgresql/*/bin/initdb || (sudo apt-get update -q && sudo apt-get install -y -q postgresql)
+      - run: pip install -e .
+      - name: Run recovery drills (measured RTO / RPO)
+        run: python resilience/drills.py --out out/resilience_drills.json
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: dr-drills, path: out/resilience_drills.json }
+
+  chaos:
+    name: Resilience · Kubernetes chaos test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build image
+        run: docker build -t loan-risk-reporter:ci .
+      - uses: helm/kind-action@v1
+        with: { cluster_name: lrr }
+      - name: Deploy (2 replicas, PDB, probes)
+        run: |
+          kind load docker-image loan-risk-reporter:ci --name lrr
+          kubectl apply -f k8s/namespace.yaml
+          kubectl -n loan-risk create secret generic lrr-secrets --from-literal=jwt-secret="$(openssl rand -hex 32)"
+          kubectl apply -k k8s
+          kubectl -n loan-risk rollout status deploy/lrr-api --timeout=240s
+      - name: Kill pods under live traffic
+        run: mkdir -p out && k8s/chaos/run.sh out/chaos.json
+      - name: Cluster state on failure
+        if: failure()
+        run: |
+          kubectl -n loan-risk get all,events
+          kubectl -n loan-risk logs -l app=lrr-api --tail=50 || true
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: chaos, path: out/chaos.json, if-no-files-found: ignore }
+
+  observability:
+    name: Observability · Prometheus + Grafana stack
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Start API, PostgreSQL, Prometheus, Grafana
+        run: docker compose up -d --build
+      - name: Prometheus scrapes the API and loads alert rules
+        run: |
+          for i in $(seq 1 60); do
+            up=$(curl -fs 'http://localhost:9090/api/v1/query?query=up%7Bjob%3D%22lrr-api%22%7D' | jq -r '.data.result[0].value[1] // "0"') || up=0
+            [ "$up" = "1" ] && break; sleep 2
+          done
+          [ "$up" = "1" ] || { docker compose logs api prometheus; exit 1; }
+          curl -fs http://localhost:9090/api/v1/rules | jq -e '[.data.groups[].rules[].name] | index("ApiDown")'
+          curl -fs 'http://localhost:9090/api/v1/query?query=lrr_portfolio_loans' | jq -e '(.data.result[0].value[1] | tonumber) == 240'
+      - name: Grafana serves the provisioned dashboard
+        run: |
+          for i in $(seq 1 30); do curl -fs http://localhost:3000/api/health && break; sleep 2; done
+          curl -fs http://localhost:3000/api/dashboards/uid/loan-risk | jq -e '.dashboard.title == "Loan Risk Reporter"'
+      - if: always()
+        run: docker compose down -v
+
+  site:
+    name: Build site · dashboard, docs, API reference, console
+    needs: [batch, mainframe, api, dr-drills, chaos, observability]
+    if: ${{ !cancelled() && needs.batch.result == 'success' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: { python-version: "${{ env.PYTHON_VERSION }}", cache: pip }
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - uses: actions/download-artifact@v8
+        with: { path: artifacts }
+      - name: Collect pipeline outputs
+        run: |
+          mkdir -p out/mainframe
+          cp -r artifacts/batch/. out/
+          cp -r artifacts/mainframe/. out/mainframe/ 2>/dev/null || true
+          cp artifacts/api/* out/ 2>/dev/null || true
+          pip install pyyaml
+          if [ -f artifacts/dr-drills/resilience_drills.json ]; then
+            python resilience/build_report.py --drills artifacts/dr-drills/resilience_drills.json \
+              --chaos artifacts/chaos/chaos.json --out out/resilience.json
+          fi
+      - name: Build everything into site/
+        run: ./scripts/build_site.sh
+      - name: Screenshots for the README
+        run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+          python scripts/screenshots.py site
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with: { path: site }
+      - name: Run summary
+        run: python scripts/summary.py >> "$GITHUB_STEP_SUMMARY"
+
+  deploy:
+    name: Publish to GitHub Pages
+    needs: site
+    if: ${{ !cancelled() && needs.site.result == 'success' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

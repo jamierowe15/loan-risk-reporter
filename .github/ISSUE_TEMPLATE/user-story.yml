@@ -1,0 +1,28 @@
+name: 📘 User story
+description: A piece of value for a user, with acceptance criteria
+title: "[STORY] "
+labels: [story]
+body:
+  - type: textarea
+    id: story
+    attributes:
+      label: Story
+      value: "As a <role>, I want <capability> so that <benefit>."
+    validations: { required: true }
+  - type: textarea
+    id: ac
+    attributes:
+      label: Acceptance criteria
+      value: |
+        Given ...
+        When ...
+        Then ...
+    validations: { required: true }
+  - type: checkboxes
+    id: ready
+    attributes:
+      label: Definition of ready
+      options:
+        - label: Value and user are clear
+        - label: Acceptance criteria are testable
+        - label: Dependencies identified

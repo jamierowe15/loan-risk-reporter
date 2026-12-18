@@ -1,0 +1,41 @@
+# Nightly loan-risk batch, modelled on a CA-7 job network.
+# On z/OS: jobs are defined in CA-7 (DB.1) with triggers (DB.2) and the same
+# predecessor rules. Off-host: tools/ca7_sim.py runs this file job by job, and
+# .github/workflows/mainframe-batch.yml mirrors it as dependent Actions jobs.
+network: LRRNIGHT
+description: Loan expected-loss nightly cycle
+schedule:
+  calendar: WEEKDAYS
+  time: "02:00"
+  timezone: America/Toronto
+  dont_schedule_before: "01:30"
+  late_alert_after: "03:30"        # escalate to on-call if LRRRPT has not ended
+maxcc: 4                            # RC 0-4 = success; > 4 = abend, successors held
+jobs:
+  - name: LRRSORT
+    description: Sort loan master by key (DFSORT, OPTION EQUALS)
+    jcl: jcl/LRRBATCH.jcl(STEP010)
+    command: python3 tools/dfsort_sim.py sort --sysin sortcards/SORTKEY.txt --sortin ../data/loans.fb80.dat --sortout work/LOANS.SORTED
+  - name: LRRCALC
+    description: Validate and calculate expected loss (COBOL LNRISK)
+    jcl: jcl/LRRBATCH.jcl(STEP030)
+    requires: [LRRSORT]
+    command: env LOANIN=work/LOANS.SORTED RPTOUT=work/LNRISK.RPT REJOUT=work/LNRISK.REJ SUMOUT=work/LNRISK.SUM work/lnrisk
+  - name: LRRCNT
+    description: Control totals by rating (ICETOOL OCCUR)
+    jcl: jcl/LRRBATCH.jcl(STEP040)
+    requires: [LRRSORT]
+    command: python3 tools/dfsort_sim.py occur --sortin work/LOANS.SORTED --list work/RTGCNT.LST --on 28,1
+  - name: LRRHIRSK
+    description: High-risk watch-list extract (DFSORT INCLUDE)
+    jcl: jcl/LRRBATCH.jcl(STEP050)
+    requires: [LRRCALC]
+    command: python3 tools/dfsort_sim.py sort --sysin sortcards/HIGHRISK.txt --sortin work/LOANS.SORTED --sortout work/HIGHRISK.DAT
+  - name: LRRRECON
+    description: Reconcile COBOL totals with the online engine to the cent
+    requires: [LRRCALC, LRRCNT]
+    command: python3 tools/reconcile.py --sum work/LNRISK.SUM --rej work/LNRISK.REJ --report ../out/risk_report.json --out work/RECON.json
+  - name: LRRRPT
+    description: Publish batch artefacts (end of network)
+    requires: [LRRHIRSK, LRRRECON]
+    command: python3 tools/publish.py --work work --out ../out/mainframe

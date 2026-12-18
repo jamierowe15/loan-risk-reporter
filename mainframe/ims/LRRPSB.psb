@@ -1,0 +1,9 @@
+*======================================================================
+* LRRPSB - READ-ONLY PSB FOR THE LOAN INQUIRY TRANSACTION (IMS DC)
+*======================================================================
+         PCB   TYPE=TP,MODIFY=YES
+         PCB   TYPE=DB,DBDNAME=LOANDB,PROCOPT=G,KEYLEN=12
+         SENSEG NAME=BORROWER,PARENT=0
+         SENSEG NAME=LOAN,PARENT=BORROWER
+         PSBGEN LANG=COBOL,PSBNAME=LRRPSB
+         END

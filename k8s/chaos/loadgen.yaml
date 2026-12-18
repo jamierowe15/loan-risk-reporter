@@ -1,0 +1,41 @@
+# Synthetic traffic during the chaos test: ~900 requests through the Service.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: loadgen
+  namespace: loan-risk
+spec:
+  backoffLimit: 0
+  template:
+    metadata:
+      labels: { app: loadgen }
+    spec:
+      restartPolicy: Never
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: loadgen
+          image: loan-risk-reporter:ci
+          imagePullPolicy: IfNotPresent
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }
+          command:
+            - python
+            - -c
+            - |
+              import json, time, urllib.request, urllib.error
+              ok = fail = 0
+              for i in range(900):
+                  try:
+                      with urllib.request.urlopen("http://lrr-api.loan-risk.svc/ready", timeout=2) as r:
+                          ok += r.status == 200
+                          fail += r.status != 200
+                  except (urllib.error.URLError, OSError) as exc:
+                      fail += 1
+                      print("FAIL", i, type(exc).__name__, flush=True)
+                  time.sleep(0.1)
+              print("RESULT " + json.dumps({"requests": ok + fail, "failures": fail}), flush=True)

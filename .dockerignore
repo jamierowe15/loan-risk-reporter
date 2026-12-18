@@ -1,0 +1,13 @@
+.git
+.github
+**/node_modules
+web
+console
+docs
+out
+site
+mainframe/work
+*.db
+coverage.xml
+.venv
+__pycache__

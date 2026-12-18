@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b2a57"/><stop offset="1" stop-color="#1757ac"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.85" cy="0" r="0.7">
+      <stop offset="0" stop-color="#f2a600" stop-opacity="0.20"/><stop offset="1" stop-color="#f2a600" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#ffffff" stroke-opacity="0.05"/>
+    </pattern>
+  </defs>
+  <rect width="1280" height="640" rx="0" fill="url(#bg)"/>
+  <rect width="1280" height="640" rx="0" fill="url(#grid)"/>
+  <rect width="1280" height="640" rx="0" fill="url(#glow)"/>
+  <rect x="888" y="486.7" width="46" height="33.3" rx="5" fill="#84b9f3" opacity="0.95"/><rect x="952" y="390.2" width="46" height="129.8" rx="5" fill="#519ced" opacity="0.95"/><rect x="1016" y="230.5" width="46" height="289.5" rx="5" fill="#338ced" opacity="0.95"/><rect x="1080" y="187.2" width="46" height="332.8" rx="5" fill="#257de0" opacity="0.95"/><rect x="1144" y="220.5" width="46" height="299.5" rx="5" fill="#f2a600" opacity="0.95"/><line x1="868" y1="520" x2="1210" y2="520" stroke="#ffffff" stroke-opacity="0.35" stroke-width="2"/><line x1="868" y1="337.0" x2="1210" y2="337.0" stroke="#ff8a8b" stroke-width="2" stroke-dasharray="6 6"/>
+  <g transform="translate(64,109)">
+    <rect width="80" height="80" rx="18" fill="#ffffff" fill-opacity="0.14"/>
+    <rect x="18" y="44" width="10" height="21" rx="2" fill="#84b9f3"/>
+    <rect x="35" y="31" width="10" height="34" rx="2" fill="#338ced"/>
+    <rect x="52" y="18" width="10" height="46" rx="2" fill="#f2a600"/>
+  </g>
+  <text x="64" y="269" font-size="84" font-weight="700" fill="#ffffff" letter-spacing="-1">Loan Risk Reporter</text>
+  <text x="64" y="333" font-size="34" fill="#c9dbf7">Credit risk, from loan book to board report.</text>
+  <rect x="64" y="406.0" width="94" height="35" rx="17.5" fill="#ffffff" fill-opacity="0.10" stroke="#ffffff" stroke-opacity="0.25"/><text x="111" y="428.0" text-anchor="middle" font-size="19" fill="#eaf2ff">Python</text><rect x="168.12" y="406.0" width="105" height="35" rx="17.5" fill="#ffffff" fill-opacity="0.10" stroke="#ffffff" stroke-opacity="0.25"/><text x="221" y="428.0" text-anchor="middle" font-size="19" fill="#eaf2ff">FastAPI</text><rect x="283.26" y="406.0" width="83" height="35" rx="17.5" fill="#ffffff" fill-opacity="0.10" stroke="#ffffff" stroke-opacity="0.25"/><text x="325" y="428.0" text-anchor="middle" font-size="19" fill="#eaf2ff">React</text><rect x="376.36" y="406.0" width="105" height="35" rx="17.5" fill="#ffffff" fill-opacity="0.10" stroke="#ffffff" stroke-opacity="0.25"/><text x="429" y="428.0" text-anchor="middle" font-size="19" fill="#eaf2ff">Angular</text><rect x="491.5" y="406.0" width="149" height="35" rx="17.5" fill="#ffffff" fill-opacity="0.10" stroke="#ffffff" stroke-opacity="0.25"/><text x="566" y="428.0" text-anchor="middle" font-size="19" fill="#eaf2ff">COBOL · JCL</text><rect x="650.72" y="406.0" width="138" height="35" rx="17.5" fill="#ffffff" fill-opacity="0.10" stroke="#ffffff" stroke-opacity="0.25"/><text x="720" y="428.0" text-anchor="middle" font-size="19" fill="#eaf2ff">PostgreSQL</text>
+</svg>

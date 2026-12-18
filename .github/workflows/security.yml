@@ -1,0 +1,46 @@
+name: Security
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "11 8 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  secrets:
+    name: Secret scanning (gitleaks)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with: { fetch-depth: 0 }
+      - uses: gitleaks/gitleaks-action@v3
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  dependencies:
+    name: Dependency audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.14" }
+      - name: Python packages (pip-audit)
+        run: |
+          pip install pip-audit -e .
+          pip-audit --progress-spinner off --skip-editable --desc on || echo "::warning::pip-audit reported findings"
+      - name: npm packages
+        run: |
+          (cd web && npm audit --omit=dev --audit-level=high) || echo "::warning::npm audit (web) reported findings"
+          (cd console && npm audit --omit=dev --audit-level=high) || echo "::warning::npm audit (console) reported findings"
+
+  dependency-review:
+    name: Dependency review
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/dependency-review-action@v4.9.0

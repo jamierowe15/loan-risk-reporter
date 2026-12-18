@@ -1,0 +1,31 @@
+name: 🔎 Problem record
+description: Root-cause investigation for recurring or major incidents (ITIL problem management)
+title: "[PRB] "
+labels: [problem]
+body:
+  - type: input
+    id: incidents
+    attributes:
+      label: Related incidents
+      placeholder: "#12, #15"
+    validations: { required: true }
+  - type: textarea
+    id: whys
+    attributes:
+      label: Root cause (5 whys)
+      value: |
+        1. Why did the service fail?
+        2. Why?
+        3. Why?
+        4. Why?
+        5. Root cause:
+    validations: { required: true }
+  - type: textarea
+    id: workaround
+    attributes:
+      label: Known error / workaround
+  - type: textarea
+    id: fix
+    attributes:
+      label: Permanent fix and linked change
+    validations: { required: true }

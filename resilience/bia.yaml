@@ -1,0 +1,33 @@
+# Business impact analysis: recovery objectives per service, ordered by tier.
+# The drills in resilience/drills.py and the chaos test prove these numbers on every run.
+services:
+  - service: Loan risk database (PostgreSQL)
+    tier: "Tier 1 - critical"
+    rto: 2 min (replica promotion) / 15 min (restore)
+    rpo: 1 min (streaming) / 5 min (PITR)
+    depends_on: [Storage, Network]
+  - service: Risk API
+    tier: "Tier 1 - critical"
+    rto: 0 (2 replicas, rolling updates)
+    rpo: n/a (stateless)
+    depends_on: [Loan risk database, Identity provider]
+  - service: Nightly batch (LRRNIGHT)
+    tier: "Tier 2 - important"
+    rto: 4 h (rerun before 06:00 business open)
+    rpo: previous night's input file
+    depends_on: [Managed file transfer, Loan risk database]
+  - service: Managed file transfer (SFTP)
+    tier: "Tier 2 - important"
+    rto: 4 h
+    rpo: 0 (vendor retains files until archived)
+    depends_on: [Network]
+  - service: Dashboard and reporting
+    tier: "Tier 3 - standard"
+    rto: 24 h
+    rpo: last pipeline run
+    depends_on: [Risk API]
+  - service: AI analyst
+    tier: "Tier 3 - standard"
+    rto: 0 (rules-based fallback is automatic)
+    rpo: n/a
+    depends_on: [External model endpoint (optional)]

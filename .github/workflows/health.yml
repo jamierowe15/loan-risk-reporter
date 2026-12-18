@@ -1,0 +1,69 @@
+name: State of health
+
+# Synthetic probes against the live site every 6 hours. A failure opens (or updates)
+# an ITIL incident issue with priority from the impact x urgency matrix.
+
+on:
+  schedule:
+    - cron: "41 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.14", cache: pip }
+      - run: pip install -e .
+      - name: Restore probe history (error budget)
+        uses: actions/cache/restore@v6
+        with:
+          path: out/health_history.json
+          key: health-history-${{ github.run_id }}
+          restore-keys: health-history-
+      - name: Probe the live site
+        id: probe
+        run: |
+          BASE="https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}"
+          set +e
+          lrr health \
+            --target "Dashboard=$BASE/" \
+            --target "Portfolio data=$BASE/data/risk_report.json" \
+            --target "Documentation=$BASE/docs/" \
+            --target "API reference=$BASE/api/" \
+            --target "Ops console=$BASE/console/" \
+            --history out/health_history.json --out out/status.json
+          echo "rc=$?" >> "$GITHUB_OUTPUT"
+          lrr netcheck "$BASE/" || true
+      - name: Save probe history
+        if: always()
+        uses: actions/cache/save@v6
+        with:
+          path: out/health_history.json
+          key: health-history-${{ github.run_id }}
+      - name: Open or update incident
+        if: steps.probe.outputs.rc != '0'
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          title=$(jq -r '.incident.short_description' out/status.json)
+          body=$(jq -r '.incident_markdown' out/status.json)
+          gh label create incident --color B60205 --force >/dev/null
+          existing=$(gh issue list --label incident --state open --json number --jq '.[0].number')
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --body "Still failing at $(date -u +%FT%TZ):"$'\n\n'"$body"
+          else
+            gh issue create --title "[INC] $title" --label incident --body "$body"$'\n\n'"Runbook: docs/runbooks/api-outage.md"
+          fi
+          exit 1
+      - name: Close resolved incident
+        if: steps.probe.outputs.rc == '0'
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          for n in $(gh issue list --label incident --state open --json number --jq '.[].number'); do
+            gh issue close "$n" --comment "Resolved: all probes healthy at $(date -u +%FT%TZ)."
+          done

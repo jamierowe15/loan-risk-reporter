@@ -1,0 +1,11 @@
+*======================================================================
+* LOANIDX - PRIMARY INDEX FOR THE HIDAM DATABASE LOANDB
+*======================================================================
+         DBD   NAME=LOANIDX,ACCESS=INDEX
+         DATASET DD1=LOANIDX1,DEVICE=3390
+         SEGM  NAME=INDEX,BYTES=6
+         FIELD NAME=(BORRID,SEQ,U),BYTES=6,START=1
+         LCHILD NAME=(BORROWER,LOANDB),INDEX=BORRID
+         DBDGEN
+         FINISH
+         END

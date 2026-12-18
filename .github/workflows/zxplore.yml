@@ -1,0 +1,58 @@
+name: Run on z/OS (IBM Z Xplore)
+
+# Optional: compiles LNRISK and runs LRRBATCH on a real z/OS system through Zowe CLI
+# and z/OSMF. Needs repository secrets ZOS_HOST, ZOS_PORT, ZOS_USER, ZOS_PASSWORD.
+# Without them the job explains what to set and stops - nothing else depends on it.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  zos:
+    runs-on: ubuntu-latest
+    env:
+      ZOWE_OPT_HOST: ${{ secrets.ZOS_HOST }}
+      ZOWE_OPT_PORT: ${{ secrets.ZOS_PORT }}
+      ZOWE_OPT_USER: ${{ secrets.ZOS_USER }}
+      ZOWE_OPT_PASSWORD: ${{ secrets.ZOS_PASSWORD }}
+      ZOWE_OPT_REJECT_UNAUTHORIZED: "false"
+    steps:
+      - name: Check configuration
+        run: |
+          if [ -z "$ZOWE_OPT_HOST" ] || [ -z "$ZOWE_OPT_USER" ]; then
+            echo "::notice::Add the ZOS_HOST, ZOS_PORT, ZOS_USER and ZOS_PASSWORD secrets to run on z/OS."
+            echo "SKIP=1" >> "$GITHUB_ENV"
+          fi
+      - uses: actions/checkout@v7
+        if: env.SKIP != '1'
+      - uses: actions/setup-node@v7
+        if: env.SKIP != '1'
+        with: { node-version: 24 }
+      - name: Install Zowe CLI
+        if: env.SKIP != '1'
+        run: npm install -g @zowe/cli@zowe-v3-lts
+      - name: Allocate libraries, VSAM KSDS and GDG (LRRALLOC)
+        if: env.SKIP != '1'
+        run: zowe zos-jobs submit local-file mainframe/jcl/LRRALLOC.jcl --wait-for-output --rfj | jq '.data | {jobname, jobid, retcode}'
+      - name: Upload source, copybook and loan master
+        if: env.SKIP != '1'
+        run: |
+          HLQ=$(echo "$ZOWE_OPT_USER" | tr a-z A-Z)
+          zowe zos-files upload file-to-data-set mainframe/cobol/LNRISK.cbl "$HLQ.LRR.CBL(LNRISK)"
+          zowe zos-files upload file-to-data-set mainframe/copybooks/LOANREC.cpy "$HLQ.LRR.COPYLIB(LOANREC)"
+          fold -w 80 data/loans.fb80.dat > loans.txt
+          zowe zos-files delete data-set "$HLQ.LRR.LOANS" -f || true
+          zowe zos-files create data-set-sequential "$HLQ.LRR.LOANS" --record-format FB --record-length 80 --block-size 27920
+          zowe zos-files upload file-to-data-set loans.txt "$HLQ.LRR.LOANS"
+      - name: Compile and link (LRRCOMP)
+        if: env.SKIP != '1'
+        run: zowe zos-jobs submit local-file mainframe/jcl/LRRCOMP.jcl --wait-for-output --rfj | jq -e '.data.retcode | test("CC 000[04]")'
+      - name: Run the nightly batch (LRRBATCH)
+        if: env.SKIP != '1'
+        run: |
+          zowe zos-jobs submit local-file mainframe/jcl/LRRBATCH.jcl --wait-for-output --rfj > job.json
+          jq '.data | {jobname, jobid, retcode}' job.json
+          jq -e '.data.retcode | test("CC 000[04]")' job.json

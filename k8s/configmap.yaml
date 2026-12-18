@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: lrr-config
+  namespace: loan-risk
+data:
+  APP_ENV: "staging"
+  LOG_LEVEL: "INFO"
+  LLM_DISABLED: "1"

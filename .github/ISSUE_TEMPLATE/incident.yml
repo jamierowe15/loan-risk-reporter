@@ -1,0 +1,39 @@
+name: 🚨 Incident
+description: Service is down or degraded (ITIL incident management)
+title: "[INC] "
+labels: [incident]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Priority is set from **impact × urgency** (ITIL matrix). P1 response: 15 min · P2: 30 min · P3: 4 h.
+        Runbooks: https://jamierowe15.github.io/loan-risk-reporter/docs/runbooks/
+  - type: dropdown
+    id: impact
+    attributes:
+      label: Impact
+      options: ["1 - Extensive (all users / critical service)", "2 - Significant (some users)", "3 - Minor (single user / workaround)"]
+    validations: { required: true }
+  - type: dropdown
+    id: urgency
+    attributes:
+      label: Urgency
+      options: ["1 - High (business stopped)", "2 - Medium (degraded)", "3 - Low (can wait)"]
+    validations: { required: true }
+  - type: dropdown
+    id: ci
+    attributes:
+      label: Configuration item
+      options: [Risk API, Loan risk database, Nightly batch (LRRNIGHT), Managed file transfer, Dashboard, AI analyst]
+    validations: { required: true }
+  - type: textarea
+    id: symptoms
+    attributes:
+      label: What is happening?
+      description: Symptoms, error messages, first seen time, who is affected.
+    validations: { required: true }
+  - type: textarea
+    id: actions
+    attributes:
+      label: Actions taken so far
+      placeholder: "- 14:02 bridge opened\n- 14:05 readiness probe failing on 1 of 2 pods"

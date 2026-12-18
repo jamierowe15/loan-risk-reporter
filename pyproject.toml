@@ -1,0 +1,81 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "loan-risk-reporter"
+version = "2.0.0"
+description = "Credit-risk analytics platform: expected-loss engine, REST API, AI analyst, COBOL batch track, and resilience drills."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Jamie Rowe" }]
+requires-python = ">=3.13"
+keywords = ["credit-risk", "expected-loss", "fastapi", "cobol", "sre", "itil"]
+classifiers = [
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Framework :: FastAPI",
+  "Topic :: Office/Business :: Financial",
+]
+dependencies = [
+  "fastapi>=0.115",
+  "uvicorn[standard]>=0.30",
+  "pydantic>=2.9",
+  "sqlalchemy>=2.0",
+  "psycopg[binary]>=3.2",
+  "pyjwt>=2.9",
+  "httpx>=0.27",
+  "prometheus-client>=0.21",
+  "pyyaml>=6.0",
+  "defusedxml>=0.7",
+  "asyncssh>=2.17",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.3",
+  "pytest-cov>=6.0",
+  "pytest-asyncio>=0.24",
+  "ruff>=0.8",
+  "mypy>=1.13",
+  "types-PyYAML",
+]
+
+[project.scripts]
+lrr = "loan_risk.cli:main"
+
+[project.urls]
+Homepage = "https://jamierowe15.github.io/loan-risk-reporter/"
+Documentation = "https://jamierowe15.github.io/loan-risk-reporter/docs/"
+Source = "https://github.com/jamierowe15/loan-risk-reporter"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/loan_risk"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "SIM", "RUF"]
+ignore = ["S101", "S603", "S607", "S311", "RUF001"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S105", "S106", "S108"]
+"resilience/drills.py" = ["E501", "S608"]  # drill harness: fixed SQL, no external input
+"scripts/summary.py" = ["E501"]
+
+[tool.mypy]
+python_version = "3.13"
+strict = false
+ignore_missing_imports = true
+warn_unused_ignores = true
+check_untyped_defs = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --cov=loan_risk --cov-report=term-missing --cov-report=xml"
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+markers = ["postgres: needs a PostgreSQL server (DATABASE_URL)"]

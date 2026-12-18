@@ -1,0 +1,106 @@
+site_name: Loan Risk Reporter
+site_description: Credit-risk analytics platform - expected-loss engine, REST API, AI analyst, COBOL batch track and resilience drills.
+site_url: https://jamierowe15.github.io/loan-risk-reporter/docs/
+repo_url: https://github.com/jamierowe15/loan-risk-reporter
+repo_name: jamierowe15/loan-risk-reporter
+edit_uri: edit/main/docs/
+copyright: Copyright &copy; 2026 Jamie Rowe · MIT licensed · synthetic data only
+
+theme:
+  name: material
+  logo: assets/logo.svg
+  favicon: assets/logo.svg
+  icon:
+    repo: fontawesome/brands/github
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: indigo
+      accent: amber
+      toggle: { icon: material/weather-night, name: Dark mode }
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: indigo
+      accent: amber
+      toggle: { icon: material/weather-sunny, name: Light mode }
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - navigation.indexes
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+    - content.tabs.link
+    - toc.follow
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - def_list
+  - footnotes
+  - md_in_html
+  - tables
+  - toc: { permalink: true }
+  - pymdownx.details
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+  - pymdownx.highlight: { anchor_linenums: true }
+  - pymdownx.inlinehilite
+  - pymdownx.snippets: { base_path: ["."], check_paths: true }
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.tabbed: { alternate_style: true }
+  - pymdownx.tasklist: { custom_checkbox: true }
+
+extra:
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/jamierowe15
+  generator: false
+
+nav:
+  - Home:
+      - index.md
+      - Getting started: getting-started.md
+      - Architecture: architecture.md
+      - Capability matrix: capabilities.md
+      - Changelog: changelog.md
+  - Risk & data:
+      - Risk model: risk-model.md
+      - Sample report: sample-report.md
+      - REST API: api.md
+      - AI analyst: ai.md
+  - Mainframe:
+      - mainframe/index.md
+      - Run on z/OS (Z Xplore): mainframe/zxplore.md
+      - File transfer: mainframe/file-transfer.md
+      - MQ messaging: mainframe/mq.md
+  - Operations:
+      - ITIL processes: operations/itil.md
+      - Monitoring & logs: operations/monitoring.md
+      - Incident bridge: operations/incident-bridge.md
+      - Controls & risk: operations/controls.md
+      - Runbooks:
+          - runbooks/index.md
+          - Batch failure: runbooks/batch-failure.md
+          - API outage: runbooks/api-outage.md
+          - Database failover: runbooks/database-failover.md
+          - Restore from backup: runbooks/restore-from-backup.md
+          - Concentration breach: runbooks/concentration-breach.md
+  - Resilience:
+      - Disaster recovery plan: resilience/dr-plan.md
+      - Business impact analysis: resilience/bia.md
+      - Chaos testing: resilience/chaos.md
+      - Capacity & performance: resilience/capacity.md
+  - Cloud:
+      - Azure landing zone: cloud/azure.md
+      - Kubernetes: cloud/kubernetes.md
+  - Engineering:
+      - Agile delivery: engineering/agile.md
+      - Security: engineering/security.md
