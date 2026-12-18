@@ -61,4 +61,10 @@ class LLMClient:
             resp.raise_for_status()
         except httpx.HTTPError as exc:
             raise LLMUnavailable(str(exc)) from exc
-        return resp.json()["choices"][0]["message"]
+        try:
+            message = resp.json()["choices"][0]["message"]
+        except (ValueError, KeyError, IndexError, TypeError) as exc:
+            raise LLMUnavailable(f"unexpected response shape: {exc}") from exc
+        if not isinstance(message, dict):
+            raise LLMUnavailable("unexpected response shape: message is not an object")
+        return message

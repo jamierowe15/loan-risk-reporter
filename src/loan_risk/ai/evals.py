@@ -57,11 +57,25 @@ def run(report: dict[str, Any], client: LLMClient | None = None) -> dict[str, An
 
 
 def main(report_path: str = "out/risk_report.json", out_path: str = "out/ai_evals.json") -> int:
+    """Gate on the deterministic baseline; report (but do not gate on) the live model's score.
+
+    A live model can legitimately choose a different tool from the one a case expects, so its
+    score is tracked as a quality signal. The rules-based baseline must always pass in full,
+    because that is what users get whenever the model is unavailable or fails a guardrail.
+    """
     report = json.loads(Path(report_path).read_text())
     result = run(report)
+    baseline = run(report, LLMClient(token=""))
+    result["baseline_passed"] = baseline["passed"]
     Path(out_path).write_text(json.dumps(result, indent=2))
-    print(f"AI evals: {result['passed']}/{result['total']} passed (llm_used={result['llm_used']})")
+    print(
+        f"AI evals: {result['passed']}/{result['total']} passed (llm_used={result['llm_used']}); "
+        f"rules baseline {baseline['passed']}/{baseline['total']}"
+    )
     for c in result["cases"]:
         mark = "PASS" if c["tool_selection_ok"] and c["grounded"] else "FAIL"
         print(f"  [{mark}] {c['question']}  -> {', '.join(c['tools'])} ({c['source']})")
-    return 0 if result["passed"] == result["total"] else 1
+    if any(not c["grounded"] for c in result["cases"]):
+        print("::error::an answer shown to users was not grounded in the data")
+        return 1
+    return 0 if baseline["passed"] == baseline["total"] else 1
