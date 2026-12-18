@@ -68,15 +68,28 @@ TOOLS_SPEC: list[dict[str, Any]] = [
 
 def make_tools(report: Report) -> dict[str, Callable[..., Any]]:
     dims = {"rating": "by_rating", "borrower_type": "by_borrower_type", "province": "by_province"}
-    return {
-        "get_portfolio_summary": lambda: report["summary"],
-        "get_breakdown": lambda dimension="rating": report[dims.get(dimension, "by_rating")],
-        "get_top_exposures": lambda n=5: report["top_exposures"][: max(1, min(int(n), 10))],
-        "get_exceptions": lambda: {
+
+    def get_portfolio_summary() -> Any:
+        return report["summary"]
+
+    def get_breakdown(dimension: str = "rating") -> Any:
+        return report[dims.get(dimension, "by_rating")]
+
+    def get_top_exposures(n: int = 5) -> Any:
+        return report["top_exposures"][: max(1, min(int(n), 10))]
+
+    def get_exceptions() -> dict[str, Any]:
+        return {
             "concentration_breaches": [c for c in report["concentration"] if c["breach"]],
             "over_limit_count": report["summary"]["over_limit_count"],
             "rejections": report["rejections"],
-        },
+        }
+
+    return {
+        "get_portfolio_summary": get_portfolio_summary,
+        "get_breakdown": get_breakdown,
+        "get_top_exposures": get_top_exposures,
+        "get_exceptions": get_exceptions,
     }
 
 
