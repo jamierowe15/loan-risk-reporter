@@ -20,7 +20,7 @@ flowchart LR
 |---|---|---|
 | `cobol/LNRISK.cbl` | COBOL | Edit checks, PD/LGD/EAD/EL, print report, rejects, summary; RC 0/4/16 |
 | `copybooks/LOANREC.cpy` | Copybook | 80-byte record with 88-levels for valid values |
-| `jcl/LRRALLOC.jcl` | JCL | PDSE libraries, VSAM KSDS (IDCAMS DEFINE ... REUSE), GDG base |
+| `jcl/LRRALLOC.jcl` | JCL | VSAM KSDS (IDCAMS DEFINE ... REUSE) and GDG base; rerunnable |
 | `jcl/LRRCOMP.jcl` | JCL | Compile and link with `IGYWCL` |
 | `jcl/LRRBATCH.jcl` | JCL | Nightly cycle: DFSORT, KSDS load, LNRISK, ICETOOL, extract, GDG backup |
 | `sortcards/*.txt` | DFSORT | `OPTION EQUALS`, `SORT FIELDS`, `INCLUDE COND`, `OCCUR` |

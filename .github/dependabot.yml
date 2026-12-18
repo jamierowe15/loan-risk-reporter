@@ -12,6 +12,10 @@ updates:
     directory: /console
     schedule: { interval: weekly }
     groups: { angular: { patterns: ["*"] } }
+    ignore:
+      # TypeScript majors follow Angular's supported range, not the other way round
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: weekly }

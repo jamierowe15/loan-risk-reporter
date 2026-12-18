@@ -11,10 +11,14 @@ The workflow:
 
 | Step | What it does |
 |---|---|
-| LRRALLOC | Allocates `&SYSUID..LRR.CBL`, `.COPYLIB`, `.LOAD`, the VSAM KSDS and the GDG base |
+| Allocate | Creates `&SYSUID..LRR.CBL`, `.COPYLIB`, `.LOAD` (PDSE) and the FB-80 loan master through z/OSMF |
+| LRRALLOC | Defines the VSAM KSDS and the GDG base with IDCAMS |
 | Upload | Source, copybook, and the loan master as an FB-80 sequential data set |
 | LRRCOMP | Compiles and links LNRISK with Enterprise COBOL (`IGYWCL`) |
 | LRRBATCH | Runs the nightly cycle; the job passes on `CC 0000` or `CC 0004` |
+| Reconcile | Downloads SUMMARY and REJECTS from z/OS and reconciles them with the online engine to the cent |
+
+Every job's full spool is printed in the run log and kept as the `zos-spool` artifact.
 
 ## From TSO/ISPF
 

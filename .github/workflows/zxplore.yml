@@ -1,8 +1,12 @@
 name: Run on z/OS (IBM Z Xplore)
 
 # Optional: compiles LNRISK and runs LRRBATCH on a real z/OS system through Zowe CLI
-# and z/OSMF. Needs repository secrets ZOS_HOST, ZOS_PORT, ZOS_USER, ZOS_PASSWORD.
+# and z/OSMF, then reconciles the mainframe's own output with the online engine.
+# Needs repository secrets ZOS_HOST, ZOS_PORT, ZOS_USER, ZOS_PASSWORD.
 # Without them the job explains what to set and stops - nothing else depends on it.
+#
+# Every job's full spool (JESMSGLG, JESJCL, JESYSMSG, SYSPRINT, SYSOUT) is printed in
+# the log and kept as an artifact, so a failure always shows the z/OS message that caused it.
 
 on:
   workflow_dispatch:
@@ -26,33 +30,113 @@ jobs:
             echo "::notice::Add the ZOS_HOST, ZOS_PORT, ZOS_USER and ZOS_PASSWORD secrets to run on z/OS."
             echo "SKIP=1" >> "$GITHUB_ENV"
           fi
+          echo "HLQ=$(echo "$ZOWE_OPT_USER" | tr '[:lower:]' '[:upper:]')" >> "$GITHUB_ENV"
+
       - uses: actions/checkout@v7
         if: env.SKIP != '1'
       - uses: actions/setup-node@v7
         if: env.SKIP != '1'
         with: { node-version: 24 }
+      - uses: actions/setup-python@v7
+        if: env.SKIP != '1'
+        with: { python-version: "3.14" }
+
       - name: Install Zowe CLI
         if: env.SKIP != '1'
-        run: npm install -g @zowe/cli@zowe-v3-lts
-      - name: Allocate libraries, VSAM KSDS and GDG (LRRALLOC)
+        run: |
+          npm install -g @zowe/cli@zowe-v3-lts
+          zowe --version
+
+      - name: Connect to z/OSMF
         if: env.SKIP != '1'
-        run: zowe zos-jobs submit local-file mainframe/jcl/LRRALLOC.jcl --wait-for-output --rfj | jq '.data | {jobname, jobid, retcode}'
+        run: |
+          zowe zosmf check status | head -20
+          zowe zos-files list data-set "$HLQ.*" | head -40 || true
+
+      - name: Allocate libraries and loan master
+        if: env.SKIP != '1'
+        run: |
+          set -x
+          # PDSE libraries straight through z/OSMF (ignore "already exists")
+          zowe zos-files create data-set-classic "$HLQ.LRR.CBL"     --record-format FB --record-length 80 --block-size 27920 --data-set-type LIBRARY --size 5TRK || true
+          zowe zos-files create data-set-classic "$HLQ.LRR.COPYLIB" --record-format FB --record-length 80 --block-size 27920 --data-set-type LIBRARY --size 2TRK || true
+          zowe zos-files create data-set-binary  "$HLQ.LRR.LOAD"    --data-set-type LIBRARY --size 5TRK || true
+          zowe zos-files delete data-set "$HLQ.LRR.LOANS" -f || true
+          zowe zos-files create data-set-sequential "$HLQ.LRR.LOANS" --record-format FB --record-length 80 --block-size 27920 --size 2TRK
+          zowe zos-files list data-set "$HLQ.LRR.*"
+
       - name: Upload source, copybook and loan master
         if: env.SKIP != '1'
         run: |
-          HLQ=$(echo "$ZOWE_OPT_USER" | tr a-z A-Z)
+          set -x
           zowe zos-files upload file-to-data-set mainframe/cobol/LNRISK.cbl "$HLQ.LRR.CBL(LNRISK)"
           zowe zos-files upload file-to-data-set mainframe/copybooks/LOANREC.cpy "$HLQ.LRR.COPYLIB(LOANREC)"
-          fold -w 80 data/loans.fb80.dat > loans.txt
-          zowe zos-files delete data-set "$HLQ.LRR.LOANS" -f || true
-          zowe zos-files create data-set-sequential "$HLQ.LRR.LOANS" --record-format FB --record-length 80 --block-size 27920
+          fold -w 80 data/loans.fb80.dat > loans.txt && echo >> loans.txt
+          wc -l loans.txt
           zowe zos-files upload file-to-data-set loans.txt "$HLQ.LRR.LOANS"
-      - name: Compile and link (LRRCOMP)
-        if: env.SKIP != '1'
-        run: zowe zos-jobs submit local-file mainframe/jcl/LRRCOMP.jcl --wait-for-output --rfj | jq -e '.data.retcode | test("CC 000[04]")'
-      - name: Run the nightly batch (LRRBATCH)
+
+      - name: Job helper
         if: env.SKIP != '1'
         run: |
-          zowe zos-jobs submit local-file mainframe/jcl/LRRBATCH.jcl --wait-for-output --rfj > job.json
-          jq '.data | {jobname, jobid, retcode}' job.json
-          jq -e '.data.retcode | test("CC 000[04]")' job.json
+          mkdir -p spool
+          cat > submit.sh <<'EOF'
+          #!/usr/bin/env bash
+          # submit.sh <jcl-file> <max-cc>: submit, wait, print and keep the whole spool, check the RC
+          set -uo pipefail
+          jcl="$1"; max="${2:-4}"; name=$(basename "$jcl" .jcl)
+          zowe zos-jobs submit local-file "$jcl" --wait-for-output --rfj > "spool/$name.json" || true
+          jobid=$(jq -r '.data.jobid // empty' "spool/$name.json")
+          rc=$(jq -r '.data.retcode // "NO RETCODE"' "spool/$name.json")
+          if [ -z "$jobid" ]; then echo "::error::$name was not submitted"; cat "spool/$name.json"; exit 1; fi
+          echo "::group::$name spool ($jobid, $rc)"
+          zowe zos-jobs view all-spool-content "$jobid" | tee "spool/$name.txt" || true
+          echo "::endgroup::"
+          echo "$name $jobid ended $rc"
+          grep -E "IEF[0-9]+I .*(JCL ERROR|NOT FOUND|NOT CATLGD)|IGY[A-Z]{2}[0-9]+-[SEU]|IDC[0-9]+I .*RC|ICE[0-9]+A|ABEND|IEC[0-9]+I" "spool/$name.txt" | head -40 || true
+          num=$(echo "$rc" | grep -oE '[0-9]+$' || echo 9999)
+          if [[ "$rc" == CC* ]] && [ "$((10#$num))" -le "$max" ]; then exit 0; fi
+          echo "::error::$name ended $rc (allowed up to CC $max) - see the spool above"
+          exit 1
+          EOF
+          chmod +x submit.sh
+
+      - name: LRRALLOC - VSAM KSDS and GDG base
+        if: env.SKIP != '1'
+        run: ./submit.sh mainframe/jcl/LRRALLOC.jcl 4
+
+      - name: LRRCOMP - compile and link LNRISK
+        if: env.SKIP != '1'
+        run: ./submit.sh mainframe/jcl/LRRCOMP.jcl 4
+
+      - name: LRRBATCH - nightly cycle
+        if: env.SKIP != '1'
+        run: ./submit.sh mainframe/jcl/LRRBATCH.jcl 4
+
+      - name: Reconcile z/OS output with the online engine
+        if: env.SKIP != '1'
+        run: |
+          pip install -q -e .
+          lrr batch --out out
+          mkdir -p zos
+          zowe zos-files download data-set "$HLQ.LRR.SUMMARY" -f zos/SUMMARY.txt
+          zowe zos-files download data-set "$HLQ.LRR.REJECTS" -f zos/REJECTS.txt
+          python mainframe/tools/from_zos.py zos/SUMMARY.txt 80 zos/LNRISK.SUM
+          python mainframe/tools/from_zos.py zos/REJECTS.txt 120 zos/LNRISK.REJ
+          python mainframe/tools/reconcile.py --sum zos/LNRISK.SUM --rej zos/LNRISK.REJ \
+            --report out/risk_report.json --out zos/RECON.json
+          {
+            echo "## LNRISK on real z/OS"
+            echo '```'
+            cat zos/RECON.json | jq -r '"COBOL EL \(.cobol_total_el) vs online \(.online_total_el) - rejects \(.cobol_rejects)/\(.online_rejects) - breaks \(.breaks)"'
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Keep the spool and outputs
+        if: always() && env.SKIP != '1'
+        uses: actions/upload-artifact@v7
+        with:
+          name: zos-spool
+          path: |
+            spool/
+            zos/
+          if-no-files-found: ignore
