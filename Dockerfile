@@ -1,13 +1,13 @@
 # syntax=docker/dockerfile:1
 # ---- build: wheels for the app and every dependency
-FROM python:3.14-slim AS build
+FROM python:3.15-slim AS build
 WORKDIR /src
 COPY pyproject.toml README.md LICENSE ./
 COPY src ./src
 RUN pip wheel --no-cache-dir --wheel-dir /wheels .
 
 # ---- runtime: small, non-root, read-only friendly
-FROM python:3.14-slim
+FROM python:3.15-slim
 LABEL org.opencontainers.image.title="loan-risk-reporter" \
       org.opencontainers.image.description="Expected-loss analytics API" \
       org.opencontainers.image.source="https://github.com/jamierowe15/loan-risk-reporter" \
