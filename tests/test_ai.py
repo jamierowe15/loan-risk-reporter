@@ -76,3 +76,42 @@ def test_planner_picks_expected_tools():
 def test_eval_suite_offline(report):
     result = evals.run(report)
     assert result["passed"] == result["total"]
+
+
+def _reply(status: int, text: str, url: str = "https://models.github.ai/x"):
+    import httpx
+
+    return httpx.Response(status, text=text, request=httpx.Request("POST", url))
+
+
+def test_llm_client_follows_redirects_and_explains_bad_replies(monkeypatch):
+    import httpx
+
+    from loan_risk.ai.client import LLMClient, LLMUnavailable
+
+    seen: dict = {}
+
+    def fake_post(url, **kwargs):
+        seen.update(kwargs)
+        return _reply(200, "")
+
+    monkeypatch.setenv("LLM_DISABLED", "0")
+    monkeypatch.setattr(httpx, "post", fake_post)
+    client = LLMClient(token="t", model="openai/gpt-4.1-mini")
+    try:
+        client.chat([{"role": "user", "content": "hi"}])
+        raise AssertionError("expected LLMUnavailable")
+    except LLMUnavailable as exc:
+        assert "HTTP 200" in str(exc) and "empty body" in str(exc)
+    assert seen["follow_redirects"] is True
+
+
+def test_llm_client_reads_a_normal_reply(monkeypatch):
+    import httpx
+
+    from loan_risk.ai.client import LLMClient
+
+    body = json.dumps({"choices": [{"message": {"role": "assistant", "content": "ok"}}]})
+    monkeypatch.setenv("LLM_DISABLED", "0")
+    monkeypatch.setattr(httpx, "post", lambda url, **kw: _reply(200, body))
+    assert LLMClient(token="t", model="m").chat([])["content"] == "ok"
