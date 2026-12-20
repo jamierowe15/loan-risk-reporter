@@ -21,6 +21,13 @@ class LLMUnavailable(RuntimeError):
     pass
 
 
+def describe(resp: httpx.Response) -> str:
+    """Short, log-safe description of a reply, so a failed call says what actually came back."""
+    kind = resp.headers.get("content-type", "no content type")
+    body = resp.text[:200].replace("\n", " ") or "empty body"
+    return f"HTTP {resp.status_code} from {resp.url}, {kind}: {body}"
+
+
 class LLMClient:
     def __init__(self, token: str | None = None, model: str | None = None, timeout: float = 60):
         self.token = token if token is not None else os.getenv("GITHUB_TOKEN", "")
@@ -31,14 +38,21 @@ class LLMClient:
         return bool(self.token) and os.getenv("LLM_DISABLED") != "1"
 
     def _headers(self) -> dict[str, str]:
-        return {"Authorization": f"Bearer {self.token}", "Content-Type": "application/json"}
+        return {
+            "Authorization": f"Bearer {self.token}",
+            "Content-Type": "application/json",
+            "Accept": "application/vnd.github+json",
+            "X-GitHub-Api-Version": "2022-11-28",
+        }
 
     @property
     def model(self) -> str:
         if self._model:
             return self._model
         try:
-            resp = httpx.get(CATALOG, headers=self._headers(), timeout=self.timeout)
+            resp = httpx.get(
+                CATALOG, headers=self._headers(), timeout=self.timeout, follow_redirects=True
+            )
             resp.raise_for_status()
             ids = {m.get("id") for m in resp.json()}
             self._model = next((m for m in PREFERRED if m in ids), None) or next(
@@ -57,14 +71,20 @@ class LLMClient:
         if tools:
             body["tools"] = tools
         try:
-            resp = httpx.post(ENDPOINT, headers=self._headers(), json=body, timeout=self.timeout)
+            resp = httpx.post(
+                ENDPOINT,
+                headers=self._headers(),
+                json=body,
+                timeout=self.timeout,
+                follow_redirects=True,
+            )
             resp.raise_for_status()
         except httpx.HTTPError as exc:
             raise LLMUnavailable(str(exc)) from exc
         try:
             message = resp.json()["choices"][0]["message"]
         except (ValueError, KeyError, IndexError, TypeError) as exc:
-            raise LLMUnavailable(f"unexpected response shape: {exc}") from exc
+            raise LLMUnavailable(f"unexpected response shape: {exc} ({describe(resp)})") from exc
         if not isinstance(message, dict):
             raise LLMUnavailable("unexpected response shape: message is not an object")
         return message
