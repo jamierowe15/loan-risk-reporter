@@ -1,5 +1,6 @@
 """Static checks on the mainframe assets plus an end-to-end batch run when GnuCOBOL is present."""
 
+import json
 import re
 import shutil
 import subprocess
@@ -91,3 +92,6 @@ def test_batch_end_to_end_reconciles(tmp_path, data_dir):
     )
     rc = subprocess.run([sys.executable, "tools/ca7_sim.py", "schedule/ca7-jobflow.yaml"], cwd=MF)
     assert rc.returncode == 0
+    log = json.loads((root / "out" / "mainframe" / "CA7.LOG.json").read_text())
+    assert len(log) == 6
+    assert all(job["state"] == "COMPLETE" for job in log.values())

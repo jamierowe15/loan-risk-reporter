@@ -22,7 +22,7 @@ and proves it can survive failure.
     ---
     FastAPI with JSON and XML, role-based access, SCIM provisioning and Prometheus metrics.
 
-    [:octicons-arrow-right-24: API reference](../api/)
+    [:octicons-arrow-right-24: API reference](https://jamierowe15.github.io/loan-risk-reporter/api/)
 
 -   :material-console:{ .lg } **COBOL batch track**
 

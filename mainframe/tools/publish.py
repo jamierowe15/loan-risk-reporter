@@ -9,7 +9,7 @@ from pathlib import Path
 
 
 def lines(path: Path, lrecl: int) -> list[str]:
-    data = path.read_bytes().decode()
+    data = path.read_bytes().decode().replace("\0", " ")
     return [data[i : i + lrecl].rstrip() for i in range(0, len(data), lrecl)]
 
 
@@ -25,7 +25,7 @@ def main() -> int:
         {"record": r[:80], "reason": r[80:].strip()} for r in lines(a.work / "LNRISK.REJ", 120)
     ]
     highrisk = [r[:6] for r in lines(a.work / "HIGHRISK.DAT", 80)]
-    for name in ("RECON.json", "CA7.LOG.json", "RTGCNT.LST"):
+    for name in ("RECON.json", "RTGCNT.LST"):
         if (a.work / name).exists():
             shutil.copy(a.work / name, a.out / name)
     summary = {

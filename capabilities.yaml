@@ -2,87 +2,87 @@
 # scripts/verify_capabilities.py checks each evidence path exists; CI publishes the result.
 areas:
   Software engineering:
-    SE-01: { capability: Python application development (typed, packaged), evidence: [src/loan_risk/, pyproject.toml] }
-    SE-02: { capability: REST API design with OpenAPI documentation, evidence: [src/loan_risk/api.py] }
-    SE-03: { capability: JSON and XML request/response handling, evidence: [src/loan_risk/api.py, src/loan_risk/ingest.py] }
-    SE-04: { capability: React + TypeScript front end, evidence: [web/src/App.tsx, web/src/data.ts] }
-    SE-05: { capability: Angular front end (standalone components, signals), evidence: [console/src/app/app.ts] }
-    SE-06: { capability: Unit and integration testing with coverage, evidence: [tests/] }
-    SE-07: { capability: Quality gates - lint, format, static typing, evidence: [pyproject.toml, .github/workflows/ci.yml] }
-    SE-08: { capability: Git workflow, pull-request template and code owners, evidence: [.github/PULL_REQUEST_TEMPLATE.md, .github/CODEOWNERS] }
-    SE-09: { capability: Agile delivery - user stories, acceptance criteria, definition of done, evidence: [docs/engineering/agile.md, .github/ISSUE_TEMPLATE/user-story.yml] }
-    SE-10: { capability: Secure development - code scanning, secret scanning, dependency updates, evidence: [.github/workflows/codeql.yml, .github/workflows/security.yml, .github/dependabot.yml, SECURITY.md] }
-    SE-11: { capability: Containers - multi-stage non-root image and compose stack, evidence: [Dockerfile, docker-compose.yml] }
-    SE-12: { capability: Versioned releases with changelog and SBOM, evidence: [CHANGELOG.md, .github/workflows/release.yml] }
-    SE-13: { capability: Documentation as code, evidence: [mkdocs.yml, docs/] }
+    SE-01: { capability: "Python application development (typed, packaged)", evidence: [src/loan_risk/, pyproject.toml] }
+    SE-02: { capability: "REST API design with OpenAPI documentation", evidence: [src/loan_risk/api.py] }
+    SE-03: { capability: "JSON and XML request/response handling", evidence: [src/loan_risk/api.py, src/loan_risk/ingest.py] }
+    SE-04: { capability: "React + TypeScript front end", evidence: [web/src/App.tsx, web/src/data.ts] }
+    SE-05: { capability: "Angular front end (standalone components, signals)", evidence: [console/src/app/app.ts] }
+    SE-06: { capability: "Unit and integration testing with coverage", evidence: [tests/] }
+    SE-07: { capability: "Quality gates - lint, format, static typing", evidence: [pyproject.toml, .github/workflows/ci.yml] }
+    SE-08: { capability: "Git workflow, pull-request template and code owners", evidence: [.github/PULL_REQUEST_TEMPLATE.md, .github/CODEOWNERS] }
+    SE-09: { capability: "Agile delivery - user stories, acceptance criteria, definition of done", evidence: [docs/engineering/agile.md, .github/ISSUE_TEMPLATE/user-story.yml] }
+    SE-10: { capability: "Secure development - code scanning, secret scanning, dependency updates", evidence: [.github/workflows/codeql.yml, .github/workflows/security.yml, .github/dependabot.yml, SECURITY.md] }
+    SE-11: { capability: "Containers - multi-stage non-root image and compose stack", evidence: [Dockerfile, docker-compose.yml] }
+    SE-12: { capability: "Versioned releases with changelog and SBOM", evidence: [CHANGELOG.md, .github/workflows/release.yml] }
+    SE-13: { capability: "Documentation as code", evidence: [mkdocs.yml, docs/] }
   AI and automation:
-    AI-01: { capability: LLM integration through an OpenAI-compatible API, evidence: [src/loan_risk/ai/client.py] }
-    AI-02: { capability: Prompt engineering with a versioned prompt library, evidence: [src/loan_risk/ai/prompts/] }
-    AI-03: { capability: Tool-calling AI agent with an audit trace, evidence: [src/loan_risk/ai/agent.py] }
-    AI-04: { capability: Output guardrails - grounded figures, valid IDs, banned phrases, evidence: [src/loan_risk/ai/guardrails.py] }
-    AI-05: { capability: AI evaluation suite run in CI, evidence: [src/loan_risk/ai/evals.py, tests/test_ai.py] }
-    AI-06: { capability: Intelligent automation inside the delivery pipeline, evidence: [.github/workflows/pipeline.yml] }
+    AI-01: { capability: "LLM integration through an OpenAI-compatible API", evidence: [src/loan_risk/ai/client.py] }
+    AI-02: { capability: "Prompt engineering with a versioned prompt library", evidence: [src/loan_risk/ai/prompts/] }
+    AI-03: { capability: "Tool-calling AI agent with an audit trace", evidence: [src/loan_risk/ai/agent.py] }
+    AI-04: { capability: "Output guardrails - grounded figures, valid IDs, banned phrases", evidence: [src/loan_risk/ai/guardrails.py] }
+    AI-05: { capability: "AI evaluation suite run in CI", evidence: [src/loan_risk/ai/evals.py, tests/test_ai.py] }
+    AI-06: { capability: "Intelligent automation inside the delivery pipeline", evidence: [.github/workflows/pipeline.yml] }
   Data and SQL:
-    DA-01: { capability: Relational schema and reporting views, evidence: [src/loan_risk/db.py, src/loan_risk/sql/views.sql] }
-    DA-02: { capability: Read-only SQL for production troubleshooting, evidence: [src/loan_risk/sql/troubleshooting.sql] }
-    DA-03: { capability: PostgreSQL (tested against a live server in CI), evidence: [tests/test_postgres.py] }
-    DA-04: { capability: Data validation with reasons for every rejected record, evidence: [src/loan_risk/models.py, src/loan_risk/ingest.py] }
-    DA-05: { capability: Cross-system reconciliation to the cent, evidence: [mainframe/tools/reconcile.py] }
-    DA-06: { capability: Credit-risk calculations - PD, LGD, EAD, expected loss, evidence: [src/loan_risk/risk.py] }
+    DA-01: { capability: "Relational schema and reporting views", evidence: [src/loan_risk/db.py, src/loan_risk/sql/views.sql] }
+    DA-02: { capability: "Read-only SQL for production troubleshooting", evidence: [src/loan_risk/sql/troubleshooting.sql] }
+    DA-03: { capability: "PostgreSQL (tested against a live server in CI)", evidence: [tests/test_postgres.py] }
+    DA-04: { capability: "Data validation with reasons for every rejected record", evidence: [src/loan_risk/models.py, src/loan_risk/ingest.py] }
+    DA-05: { capability: "Cross-system reconciliation to the cent", evidence: [mainframe/tools/reconcile.py] }
+    DA-06: { capability: "Credit-risk calculations - PD, LGD, EAD, expected loss", evidence: [src/loan_risk/risk.py] }
   Mainframe:
-    MF-01: { capability: COBOL batch programming (Enterprise COBOL style), evidence: [mainframe/cobol/LNRISK.cbl] }
-    MF-02: { capability: Copybooks and fixed-length FB records, evidence: [mainframe/copybooks/LOANREC.cpy] }
-    MF-03: { capability: JCL - compile/link, IF-THEN-ELSE, restartable steps, evidence: [mainframe/jcl/LRRCOMP.jcl, mainframe/jcl/LRRBATCH.jcl] }
-    MF-04: { capability: VSAM KSDS with IDCAMS, GDG backups, evidence: [mainframe/jcl/LRRALLOC.jcl] }
-    MF-05: { capability: DFSORT and ICETOOL (SORT, INCLUDE, SUM, OCCUR), evidence: [mainframe/sortcards/, mainframe/tools/dfsort_sim.py] }
-    MF-06: { capability: Batch scheduling - CA-7 job network, condition codes, held successors, evidence: [mainframe/schedule/ca7-jobflow.yaml, mainframe/tools/ca7_sim.py] }
-    MF-07: { capability: Db2 for z/OS DDL and SQL, evidence: [mainframe/db2/LOANRISK.ddl, mainframe/db2/LOANRISK.sql] }
-    MF-08: { capability: IMS DB/DC definitions (DBD, PSB), evidence: [mainframe/ims/LOANDBD.dbd, mainframe/ims/LRRPSB.psb] }
-    MF-09: { capability: z/OS submission with Zowe CLI and z/OSMF, evidence: [.github/workflows/zxplore.yml, docs/mainframe/zxplore.md] }
-    MF-10: { capability: File transfer from vendors to host landing zones, evidence: [src/loan_risk/integration/sftp.py, docs/mainframe/file-transfer.md] }
-    MF-11: { capability: MQ messaging patterns, evidence: [docs/mainframe/mq.md] }
+    MF-01: { capability: "COBOL batch programming (Enterprise COBOL style)", evidence: [mainframe/cobol/LNRISK.cbl] }
+    MF-02: { capability: "Copybooks and fixed-length FB records", evidence: [mainframe/copybooks/LOANREC.cpy] }
+    MF-03: { capability: "JCL - compile/link, IF-THEN-ELSE, restartable steps", evidence: [mainframe/jcl/LRRCOMP.jcl, mainframe/jcl/LRRBATCH.jcl] }
+    MF-04: { capability: "VSAM KSDS with IDCAMS, GDG backups", evidence: [mainframe/jcl/LRRALLOC.jcl] }
+    MF-05: { capability: "DFSORT and ICETOOL (SORT, INCLUDE, SUM, OCCUR)", evidence: [mainframe/sortcards/, mainframe/tools/dfsort_sim.py] }
+    MF-06: { capability: "Batch scheduling - CA-7 job network, condition codes, held successors", evidence: [mainframe/schedule/ca7-jobflow.yaml, mainframe/tools/ca7_sim.py] }
+    MF-07: { capability: "Db2 for z/OS DDL and SQL", evidence: [mainframe/db2/LOANRISK.ddl, mainframe/db2/LOANRISK.sql] }
+    MF-08: { capability: "IMS DB/DC definitions (DBD, PSB)", evidence: [mainframe/ims/LOANDBD.dbd, mainframe/ims/LRRPSB.psb] }
+    MF-09: { capability: "z/OS submission with Zowe CLI and z/OSMF", evidence: [.github/workflows/zxplore.yml, docs/mainframe/zxplore.md] }
+    MF-10: { capability: "File transfer from vendors to host landing zones", evidence: [src/loan_risk/integration/sftp.py, docs/mainframe/file-transfer.md] }
+    MF-11: { capability: "MQ messaging patterns", evidence: [docs/mainframe/mq.md] }
   Operations and service management:
-    OP-01: { capability: ITIL incident management with impact x urgency priority, evidence: [src/loan_risk/ops/itsm.py, .github/ISSUE_TEMPLATE/incident.yml] }
-    OP-02: { capability: Problem management and root-cause analysis, evidence: [.github/ISSUE_TEMPLATE/problem.yml, docs/operations/itil.md] }
-    OP-03: { capability: Change management and release gating, evidence: [.github/ISSUE_TEMPLATE/change.yml, .github/workflows/release.yml] }
-    OP-04: { capability: ServiceNow-compatible incident records, evidence: [src/loan_risk/ops/itsm.py] }
-    OP-05: { capability: State-of-health monitoring against SLAs, evidence: [src/loan_risk/ops/health.py, .github/workflows/health.yml] }
-    OP-06: { capability: Automatic incident creation on failed probes, evidence: [.github/workflows/health.yml] }
-    OP-07: { capability: Runbooks and standard operating procedures, evidence: [docs/runbooks/] }
-    OP-08: { capability: Linux command line and shell scripting, evidence: [scripts/api_smoke.sh, k8s/chaos/run.sh] }
-    OP-09: { capability: Log analysis (Splunk-style searches over JSON logs), evidence: [src/loan_risk/ops/logs.py, docs/operations/monitoring.md] }
-    OP-10: { capability: Monitoring and alerting - Prometheus, Grafana, alert rules, evidence: [observability/] }
-    OP-11: { capability: Network path diagnostics - DNS, TCP, TLS, evidence: [src/loan_risk/ops/netcheck.py] }
-    OP-12: { capability: Batch monitoring, failure handling and restart, evidence: [docs/runbooks/batch-failure.md] }
-    OP-13: { capability: Major-incident bridge leadership and stakeholder updates, evidence: [docs/operations/incident-bridge.md] }
+    OP-01: { capability: "ITIL incident management with impact x urgency priority", evidence: [src/loan_risk/ops/itsm.py, .github/ISSUE_TEMPLATE/incident.yml] }
+    OP-02: { capability: "Problem management and root-cause analysis", evidence: [.github/ISSUE_TEMPLATE/problem.yml, docs/operations/itil.md] }
+    OP-03: { capability: "Change management and release gating", evidence: [.github/ISSUE_TEMPLATE/change.yml, .github/workflows/release.yml] }
+    OP-04: { capability: "ServiceNow-compatible incident records", evidence: [src/loan_risk/ops/itsm.py] }
+    OP-05: { capability: "State-of-health monitoring against SLAs", evidence: [src/loan_risk/ops/health.py, .github/workflows/health.yml] }
+    OP-06: { capability: "Automatic incident creation on failed probes", evidence: [.github/workflows/health.yml] }
+    OP-07: { capability: "Runbooks and standard operating procedures", evidence: [docs/runbooks/] }
+    OP-08: { capability: "Linux command line and shell scripting", evidence: [scripts/api_smoke.sh, k8s/chaos/run.sh] }
+    OP-09: { capability: "Log analysis (Splunk-style searches over JSON logs)", evidence: [src/loan_risk/ops/logs.py, docs/operations/monitoring.md] }
+    OP-10: { capability: "Monitoring and alerting - Prometheus, Grafana, alert rules", evidence: [observability/] }
+    OP-11: { capability: "Network path diagnostics - DNS, TCP, TLS", evidence: [src/loan_risk/ops/netcheck.py] }
+    OP-12: { capability: "Batch monitoring, failure handling and restart", evidence: [docs/runbooks/batch-failure.md] }
+    OP-13: { capability: "Major-incident bridge leadership and stakeholder updates", evidence: [docs/operations/incident-bridge.md] }
   Integration and identity:
-    IN-01: { capability: SFTP managed file transfer with checksum control and quarantine, evidence: [src/loan_risk/integration/sftp.py, tests/test_sftp.py] }
-    IN-02: { capability: Vendor XML feed ingestion, evidence: [data/vendor_feed.xml, src/loan_risk/ingest.py] }
-    IN-03: { capability: SSO-style bearer tokens (OIDC claims, issuer, audience), evidence: [src/loan_risk/security.py] }
-    IN-04: { capability: Role-based access control, evidence: [src/loan_risk/security.py, tests/test_api.py] }
-    IN-05: { capability: SCIM 2.0 provisioning and deprovisioning, evidence: [src/loan_risk/api.py] }
-    IN-06: { capability: Scheduled jobs and integration monitoring, evidence: [.github/workflows/health.yml, mainframe/schedule/ca7-jobflow.yaml] }
+    IN-01: { capability: "SFTP managed file transfer with checksum control and quarantine", evidence: [src/loan_risk/integration/sftp.py, tests/test_sftp.py] }
+    IN-02: { capability: "Vendor XML feed ingestion", evidence: [data/vendor_feed.xml, src/loan_risk/ingest.py] }
+    IN-03: { capability: "SSO-style bearer tokens (OIDC claims, issuer, audience)", evidence: [src/loan_risk/security.py] }
+    IN-04: { capability: "Role-based access control", evidence: [src/loan_risk/security.py, tests/test_api.py] }
+    IN-05: { capability: "SCIM 2.0 provisioning and deprovisioning", evidence: [src/loan_risk/api.py] }
+    IN-06: { capability: "Scheduled jobs and integration monitoring", evidence: [.github/workflows/health.yml, mainframe/schedule/ca7-jobflow.yaml] }
   Resilience and availability:
-    RE-01: { capability: Business impact analysis with RTO and RPO per service, evidence: [resilience/bia.yaml, docs/resilience/bia.md] }
-    RE-02: { capability: Backup and restore drill with measured RTO and RPO, evidence: [resilience/drills.py] }
-    RE-03: { capability: Point-in-time recovery from WAL archive, evidence: [resilience/drills.py] }
-    RE-04: { capability: Database replication and failover, evidence: [resilience/drills.py] }
-    RE-05: { capability: Kubernetes high availability - replicas, PDB, probes, spread, evidence: [k8s/deployment.yaml, k8s/pdb.yaml] }
-    RE-06: { capability: Chaos testing under live traffic, evidence: [k8s/chaos/run.sh, k8s/chaos/loadgen.yaml] }
-    RE-07: { capability: Disaster recovery plan, evidence: [docs/resilience/dr-plan.md] }
-    RE-08: { capability: SLOs and error budgets, evidence: [src/loan_risk/ops/health.py] }
-    RE-09: { capability: Capacity and performance monitoring, evidence: [observability/alerts.yml, docs/resilience/capacity.md] }
-    RE-10: { capability: Cyber recovery - immutable backups, purge protection, clean restore, evidence: [docs/resilience/dr-plan.md, infra/azure/main.bicep] }
+    RE-01: { capability: "Business impact analysis with RTO and RPO per service", evidence: [resilience/bia.yaml, docs/resilience/bia.md] }
+    RE-02: { capability: "Backup and restore drill with measured RTO and RPO", evidence: [resilience/drills.py] }
+    RE-03: { capability: "Point-in-time recovery from WAL archive", evidence: [resilience/drills.py] }
+    RE-04: { capability: "Database replication and failover", evidence: [resilience/drills.py] }
+    RE-05: { capability: "Kubernetes high availability - replicas, PDB, probes, spread", evidence: [k8s/deployment.yaml, k8s/pdb.yaml] }
+    RE-06: { capability: "Chaos testing under live traffic", evidence: [k8s/chaos/run.sh, k8s/chaos/loadgen.yaml] }
+    RE-07: { capability: "Disaster recovery plan", evidence: [docs/resilience/dr-plan.md] }
+    RE-08: { capability: "SLOs and error budgets", evidence: [src/loan_risk/ops/health.py] }
+    RE-09: { capability: "Capacity and performance monitoring", evidence: [observability/alerts.yml, docs/resilience/capacity.md] }
+    RE-10: { capability: "Cyber recovery - immutable backups, purge protection, clean restore", evidence: [docs/resilience/dr-plan.md, infra/azure/main.bicep] }
   Cloud and delivery:
-    CL-01: { capability: Azure infrastructure as code (Bicep), evidence: [infra/azure/main.bicep] }
-    CL-02: { capability: Azure App Service with health checks and diagnostics, evidence: [infra/azure/main.bicep] }
-    CL-03: { capability: Azure SQL with Entra ID-only authentication and PITR, evidence: [infra/azure/main.bicep] }
-    CL-04: { capability: ADLS Gen2 and Azure Data Factory pipeline, evidence: [infra/azure/main.bicep] }
-    CL-05: { capability: Key Vault with managed identity and RBAC, evidence: [infra/azure/main.bicep] }
-    CL-06: { capability: CI/CD with GitHub Actions, evidence: [.github/workflows/pipeline.yml, .github/workflows/ci.yml] }
-    CL-07: { capability: Container publishing to GitHub Container Registry, evidence: [.github/workflows/release.yml] }
+    CL-01: { capability: "Azure infrastructure as code (Bicep)", evidence: [infra/azure/main.bicep] }
+    CL-02: { capability: "Azure App Service with health checks and diagnostics", evidence: [infra/azure/main.bicep] }
+    CL-03: { capability: "Azure SQL with Entra ID-only authentication and PITR", evidence: [infra/azure/main.bicep] }
+    CL-04: { capability: "ADLS Gen2 and Azure Data Factory pipeline", evidence: [infra/azure/main.bicep] }
+    CL-05: { capability: "Key Vault with managed identity and RBAC", evidence: [infra/azure/main.bicep] }
+    CL-06: { capability: "CI/CD with GitHub Actions", evidence: [.github/workflows/pipeline.yml, .github/workflows/ci.yml] }
+    CL-07: { capability: "Container publishing to GitHub Container Registry", evidence: [.github/workflows/release.yml] }
   Risk and controls:
-    RC-01: { capability: Control exceptions - concentration and over-limit monitoring, evidence: [src/loan_risk/report.py] }
-    RC-02: { capability: Audit evidence - run log, transfer manifests, reconciliation, evidence: [src/loan_risk/db.py, src/loan_risk/integration/sftp.py, mainframe/tools/reconcile.py] }
-    RC-03: { capability: Technology risk and control documentation, evidence: [docs/operations/controls.md] }
-    RC-04: { capability: Control testing - design and operating effectiveness, evidence: [docs/operations/controls.md, tests/test_ingest.py] }
+    RC-01: { capability: "Control exceptions - concentration and over-limit monitoring", evidence: [src/loan_risk/report.py] }
+    RC-02: { capability: "Audit evidence - run log, transfer manifests, reconciliation", evidence: [src/loan_risk/db.py, src/loan_risk/integration/sftp.py, mainframe/tools/reconcile.py] }
+    RC-03: { capability: "Technology risk and control documentation", evidence: [docs/operations/controls.md] }
+    RC-04: { capability: "Control testing - design and operating effectiveness", evidence: [docs/operations/controls.md, tests/test_ingest.py] }

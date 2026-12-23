@@ -77,7 +77,12 @@ def run(net: dict, cwd: Path) -> int:
         if state == "ABENDED" and proc.stderr:
             print("           ! " + proc.stderr.strip().splitlines()[-1])
     (cwd / "work").mkdir(exist_ok=True)
-    (cwd / "work" / "CA7.LOG.json").write_text(json.dumps(status, indent=2))
+    log = json.dumps(status, indent=2)
+    (cwd / "work" / "CA7.LOG.json").write_text(log)
+    # The log is only complete once the last job ends, so it is published here, not by LRRRPT.
+    published = cwd / ".." / "out" / "mainframe"
+    if published.is_dir():
+        (published / "CA7.LOG.json").write_text(log)
     failed = [n for n, s in status.items() if s["state"] != "COMPLETE"]
     print(
         f"CA7-I999 NETWORK {net['network']} ENDED - "

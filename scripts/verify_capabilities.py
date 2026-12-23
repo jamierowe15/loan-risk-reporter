@@ -21,6 +21,8 @@ def main() -> int:
     rows = []
     for area, caps in spec["areas"].items():
         for cid, c in caps.items():
+            if set(c) != {"capability", "evidence"}:
+                sys.exit(f"{cid}: quote the capability text, it contains a comma")
             missing = [p for p in c["evidence"] if not (ROOT / p).exists()]
             rows.append(
                 {

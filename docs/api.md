@@ -1,6 +1,6 @@
 # REST API
 
-Interactive reference: **[API reference](../../api/)** (generated from the OpenAPI contract on every run).
+Interactive reference: **[API reference](https://jamierowe15.github.io/loan-risk-reporter/api/)** (generated from the OpenAPI contract on every run).
 
 | Method | Path | Role | Purpose |
 |---|---|---|---|
