@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 name: Platform pipeline
 
 # Builds every part of the platform, runs the batch, the AI analyst, the DR drills and the

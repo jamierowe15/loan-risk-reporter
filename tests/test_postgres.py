@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Runs against a real PostgreSQL server when DATABASE_URL points at one (CI service container)."""
 
 import os

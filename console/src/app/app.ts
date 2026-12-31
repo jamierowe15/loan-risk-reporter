@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 import { ChangeDetectionStrategy, Component, computed, signal } from "@angular/core";
 
 interface Probe { name: string; ok: boolean; latency_ms: number; detail: string }

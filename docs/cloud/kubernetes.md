@@ -11,3 +11,5 @@
 
 The pipeline creates a kind cluster, loads the image, deploys these manifests and runs the
 [chaos test](../resilience/chaos.md).
+
+<!-- SPDX-License-Identifier: MIT -->

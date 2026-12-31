@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Evaluation suite for the AI features - run in CI on every change.
 
 Each case checks the agent called the right tools and that its answer passes guardrails.

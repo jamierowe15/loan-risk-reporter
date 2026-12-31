@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: MIT
 --=====================================================================
 -- LOANRISK - Db2 for z/OS DDL for the loan risk tables
 -- The PostgreSQL schema in src/loan_risk/db.py is the off-host twin of

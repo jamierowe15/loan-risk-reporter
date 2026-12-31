@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 # Synthetic traffic during the chaos test: ~900 requests through the Service.
 apiVersion: batch/v1
 kind: Job

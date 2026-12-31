@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Managed file transfer: vendor drops files on SFTP -> verified -> landing zone -> ingest.
 
 The same control points as an enterprise MFT/NDM flow:

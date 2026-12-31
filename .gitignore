@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 __pycache__/
 *.py[cod]
 .venv/
@@ -20,3 +21,4 @@ console/dist/
 console/.angular/
 .DS_Store
 Thumbs.db
+*.tsbuildinfo

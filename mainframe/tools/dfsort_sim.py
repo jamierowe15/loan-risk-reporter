@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """A small DFSORT / ICETOOL interpreter for running the batch track off the mainframe.
 
 Supports the control statements the jobs use - the same cards run unchanged on z/OS:

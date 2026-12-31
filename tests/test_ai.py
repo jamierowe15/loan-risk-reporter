@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 import json
 
 from loan_risk.ai import agent, evals, guardrails, narrative

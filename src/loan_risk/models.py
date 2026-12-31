@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Typed loan records with validation rules that mirror the batch (COBOL) edit checks."""
 
 from __future__ import annotations

@@ -28,3 +28,5 @@
 ## Communicate
 
 Tell the risk reporting team if reports will miss 06:00, with a new time.
+
+<!-- SPDX-License-Identifier: MIT -->

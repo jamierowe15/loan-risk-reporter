@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Network diagnostics for the service path: DNS -> TCP -> TLS -> HTTP, with timings.
 
 First-line triage when a dependency is "down": which layer actually failed?

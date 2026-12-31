@@ -28,3 +28,5 @@ Every job's full spool is printed in the run log and kept as the `zos-spool` art
 SUB  on LRRBATCH                       submit from the editor
 =SD  → ST                              SDSF: check RC and browse RPTOUT
 ```
+
+<!-- SPDX-License-Identifier: MIT -->

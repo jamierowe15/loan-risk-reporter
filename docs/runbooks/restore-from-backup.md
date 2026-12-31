@@ -26,3 +26,5 @@ pg_ctl -D <new-data-dir> start
 
 Row counts and expected-loss totals match the last good run log; reconciliation 0 breaks.
 The `pitr` drill proves this sequence on every pipeline run.
+
+<!-- SPDX-License-Identifier: MIT -->

@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: MIT
 -- Typical production-support queries (read-only, Db2 syntax)
 
 -- Expected loss by rating

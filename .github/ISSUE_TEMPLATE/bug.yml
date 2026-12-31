@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 name: 🐞 Bug
 description: Something does not work as documented
 labels: [bug]

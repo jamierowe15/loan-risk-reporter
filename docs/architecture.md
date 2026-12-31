@@ -51,3 +51,5 @@ flowchart TB
 Tokens carry `iss`, `aud`, `sub`, `preferred_username` and `roles`, like an OIDC access token
 from Microsoft Entra ID. Roles are ordered **viewer < analyst < admin**. Deprovisioning a user
 through SCIM revokes access immediately, even for tokens that have not expired yet.
+
+<!-- SPDX-License-Identifier: MIT -->

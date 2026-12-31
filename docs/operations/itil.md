@@ -42,3 +42,5 @@ the full test suite passes on the tagged commit.
 
 `vX.Y.Z` tag → gate (tests, version check) → container image to GHCR → SBOM → release notes
 from `CHANGELOG.md`.
+
+<!-- SPDX-License-Identifier: MIT -->

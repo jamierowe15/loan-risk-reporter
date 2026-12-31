@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Output guardrails: an LLM answer is only shown if every figure and ID it cites is real."""
 
 from __future__ import annotations

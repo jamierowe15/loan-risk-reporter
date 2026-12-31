@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Database disaster-recovery drills with measured RTO and RPO.
 
 Runs three real recovery exercises against throw-away PostgreSQL clusters:

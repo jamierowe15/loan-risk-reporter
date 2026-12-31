@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Minimal OpenAI-compatible chat client for GitHub Models (or any compatible endpoint).
 
 * In GitHub Actions the built-in GITHUB_TOKEN works when the workflow grants `models: read`.

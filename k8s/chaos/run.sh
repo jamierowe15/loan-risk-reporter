@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: MIT
 # Chaos test: kill API pods while traffic flows and measure what users would see.
 # Pass criterion: availability >= 99% across the run (PDB + readiness + preStop drain).
 set -euo pipefail

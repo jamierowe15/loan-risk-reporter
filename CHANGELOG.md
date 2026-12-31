@@ -28,3 +28,5 @@ All notable changes to this project are documented here. The format follows
 ### Added
 - First version: CSV loan book, PD × LGD × EAD calculation, SQLite load with rejected-record log,
   SQL summaries, JSON report and unit tests
+
+<!-- SPDX-License-Identifier: MIT -->

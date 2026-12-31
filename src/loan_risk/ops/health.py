@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """State-of-health check and SLO / error-budget calculation.
 
 Probes each component, records the results, and computes availability against the SLO.

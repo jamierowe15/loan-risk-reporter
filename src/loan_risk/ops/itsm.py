@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """ITIL incident / problem / change records in a ServiceNow-compatible shape.
 
 * Priority comes from the standard ITIL impact x urgency matrix.

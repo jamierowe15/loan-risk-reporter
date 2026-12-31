@@ -40,3 +40,5 @@ Measured results from the latest run are on the dashboard's **Resilience** tab.
 | Kubernetes chaos (pod kills under traffic) | Every pipeline run |
 | Tabletop exercise (scenario walk-through) | Quarterly |
 | Full DR failover to the secondary region | Annually |
+
+<!-- SPDX-License-Identifier: MIT -->

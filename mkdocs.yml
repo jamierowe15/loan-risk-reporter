@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 site_name: Loan Risk Reporter
 site_description: Credit-risk analytics platform - expected-loss engine, REST API, AI analyst, COBOL batch track and resilience drills.
 site_url: https://jamierowe15.github.io/loan-risk-reporter/docs/

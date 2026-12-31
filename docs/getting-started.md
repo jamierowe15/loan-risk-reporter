@@ -53,3 +53,5 @@ To run it yourself:
 | `infra/azure/` | Bicep landing zone |
 | `observability/` | Prometheus, alert rules, Grafana dashboard |
 | `docs/` | This site |
+
+<!-- SPDX-License-Identifier: MIT -->

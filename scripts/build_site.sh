@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: MIT
 # Assemble the GitHub Pages site from pipeline outputs in out/.
 #   site/            React dashboard
 #   site/data/       JSON the dashboard and console read

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 // Loan Risk Reporter - Azure landing zone
 //
 //   App Service (Linux container)  -> Risk API, system-assigned managed identity

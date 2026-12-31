@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Portfolio report: SQL views -> JSON for the dashboard and Markdown for humans."""
 
 from __future__ import annotations

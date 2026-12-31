@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: MIT -->
 <LoanFeed vendor="Harbourview Servicing" format="v2">
   <Loan><loan_id>L00001</loan_id><borrower_id>B00154</borrower_id><borrower_type>Retail</borrower_type><province>BC</province><risk_rating>B</risk_rating><collateral>Unsecured</collateral><balance>138926.35</balance><credit_limit>203500.00</credit_limit><origination_date>2020-02-25</origination_date><maturity_date>2025-02-25</maturity_date></Loan>
   <Loan><loan_id>L00002</loan_id><borrower_id>B00026</borrower_id><borrower_type>SmallBusiness</borrower_type><province>QC</province><risk_rating>C</risk_rating><collateral>Unsecured</collateral><balance>227781.91</balance><credit_limit>450200.00</credit_limit><origination_date>2020-03-29</origination_date><maturity_date>2027-03-28</maturity_date></Loan>

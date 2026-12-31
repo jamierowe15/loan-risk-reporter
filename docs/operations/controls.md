@@ -27,3 +27,5 @@ and **operating effectiveness** (did it run, every time, as designed?).
 | C-06 | Viewer gets 403 on analyst endpoints; deprovisioned user gets 401 (`tests/test_api.py`) | Tests run on every change |
 
 Exceptions found by testing are raised as issues, tracked to closure, and retested.
+
+<!-- SPDX-License-Identifier: MIT -->

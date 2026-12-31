@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 apiVersion: policy/v1
 kind: PodDisruptionBudget
 metadata:

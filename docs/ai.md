@@ -44,3 +44,5 @@ sequenceDiagram
 The pipeline grants `models: read`, so the workflow token can call GitHub Models with no
 stored API key. The evaluation suite checks tool selection and grounding for six questions
 and publishes the results to the dashboard.
+
+<!-- SPDX-License-Identifier: MIT -->

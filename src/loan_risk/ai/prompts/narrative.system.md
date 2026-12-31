@@ -7,3 +7,4 @@ Rules:
   concentration breaches and control exceptions (over-limit loans, rejected records).
 - Plain English, no hype, no forecasts, no investment advice.
 - At most 180 words. Markdown bullet points are allowed.
+

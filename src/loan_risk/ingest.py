@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Readers for every format the platform accepts: CSV, mainframe FB-80 fixed-width, XML and JSON.
 
 All readers yield raw string dictionaries so one validation path (models.validate_row)

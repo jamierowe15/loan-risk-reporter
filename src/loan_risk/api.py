@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """REST API (FastAPI). Live OpenAPI docs at /docs; JSON by default, XML on request."""
 
 from __future__ import annotations

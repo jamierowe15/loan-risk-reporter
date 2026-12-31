@@ -9,3 +9,5 @@
 3. **Escalate** to credit risk management with borrower, share, EAD and trend.
 4. **Record** the decision: approved exception (with expiry), reduce exposure, or add collateral.
 5. **Track** until the share is back under the limit or the exception is formally approved.
+
+<!-- SPDX-License-Identifier: MIT -->

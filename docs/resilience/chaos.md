@@ -19,3 +19,5 @@ Run it locally against any cluster:
 ```bash
 kubectl apply -k k8s && k8s/chaos/run.sh out/chaos.json
 ```
+
+<!-- SPDX-License-Identifier: MIT -->

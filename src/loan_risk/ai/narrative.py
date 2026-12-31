@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Committee narrative: LLM-written when available and verified, rules-based otherwise."""
 
 from __future__ import annotations

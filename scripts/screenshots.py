@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Capture dashboard screenshots from the built site for the README and social preview.
 
 python scripts/screenshots.py site [--chrome /path/to/chrome]

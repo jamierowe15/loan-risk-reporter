@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 // Data contracts for the JSON the pipeline publishes next to the dashboard.
 
 export interface Group {

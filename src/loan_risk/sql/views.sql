@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: MIT
 -- Reporting views. Portable SQL: runs unchanged on SQLite and PostgreSQL.
 
 CREATE VIEW v_portfolio_summary AS

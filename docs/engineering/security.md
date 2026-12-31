@@ -12,3 +12,5 @@
 | No secrets in code | `JWT_SECRET` from the environment (Key Vault in Azure, Secret in Kubernetes); refuses to start in production without it |
 
 Report a vulnerability privately - see `SECURITY.md` in the repository.
+
+<!-- SPDX-License-Identifier: MIT -->

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Persistence on SQLite (local/default) or PostgreSQL (CI, Docker, Kubernetes, Azure SQL-style).
 
 Set DATABASE_URL, e.g. postgresql+psycopg://lrr:lrr@localhost:5432/lrr

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Markdown summary of a pipeline run for the GitHub Actions job summary."""
 
 from __future__ import annotations

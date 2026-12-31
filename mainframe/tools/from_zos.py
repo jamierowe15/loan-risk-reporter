@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Turn a data set downloaded from z/OS in text mode back into fixed-length records.
 
 Text downloads arrive as one line per record with trailing blanks trimmed; the

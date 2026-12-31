@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Generate the synthetic loan book in every supported format.
 
 Deterministic (seeded) so every run, test and reconciliation sees the same data.
@@ -133,6 +134,7 @@ def main() -> None:
     vendor = rows[:40]
     parts = [
         '<?xml version="1.0" encoding="UTF-8"?>',
+        "<!-- SPDX-License-Identifier: MIT -->",
         '<LoanFeed vendor="Harbourview Servicing" format="v2">',
     ]
     for r in vendor:

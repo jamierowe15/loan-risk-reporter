@@ -59,3 +59,5 @@ A unit test parses the copybook and fails if it ever drifts from the Python layo
 In CI the COBOL compiles with GnuCOBOL and the sort cards run through a small DFSORT
 interpreter (`tools/dfsort_sim.py`) - the **same cards and the same COBOL source** run on z/OS.
 To run on a real z/OS system, see [Run on z/OS](zxplore.md).
+
+<!-- SPDX-License-Identifier: MIT -->

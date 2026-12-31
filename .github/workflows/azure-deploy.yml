@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 name: Azure deploy (what-if)
 
 # Optional: previews (and on request applies) the Bicep landing zone with OpenID Connect -

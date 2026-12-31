@@ -13,3 +13,5 @@
 Track the loan count and p95 latency each run. If p95 grows faster than the loan count,
 look at the query plan before adding replicas; if both grow together, scale out
 (replicas are stateless) and size the database tier up. Review monthly.
+
+<!-- SPDX-License-Identifier: MIT -->

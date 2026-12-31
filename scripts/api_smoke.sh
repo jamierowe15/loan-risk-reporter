@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: MIT
 # Start the API, drive synthetic traffic, analyse its logs, probe its health and
 # export the OpenAPI contract. Produces out/logs_analysis.json, out/status.json, out/openapi.json.
 set -euo pipefail

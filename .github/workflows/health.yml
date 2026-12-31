@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 name: State of health
 
 # Synthetic probes against the live site every 6 hours. A failure opens (or updates)

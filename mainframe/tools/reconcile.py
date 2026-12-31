@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Reconcile the COBOL batch totals with the online (Python) engine.
 
 Fails the job (RC=12) if counts or amounts differ by even one cent - the kind of

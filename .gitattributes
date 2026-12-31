@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 * text=auto eol=lf
 *.dat binary
 *.png binary

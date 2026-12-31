@@ -21,3 +21,5 @@ Thanks for taking an interest. This project welcomes issues and pull requests.
 - Commits: imperative mood, e.g. `Add province breakdown to the API`
 - Data: synthetic only - never commit real customer information
 - Changelog: add a line under the next version in `CHANGELOG.md`
+
+<!-- SPDX-License-Identifier: MIT -->

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 name: Release
 
 # Change-managed release: a version tag (vX.Y.Z) must pass the gate (full test suite)

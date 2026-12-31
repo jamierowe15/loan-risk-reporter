@@ -9,3 +9,5 @@
 | RSK-01 | [Concentration breach](concentration-breach.md) | Borrower above 5% of EAD |
 
 Every runbook follows the same shape: **detect → triage → restore → validate → communicate**.
+
+<!-- SPDX-License-Identifier: MIT -->

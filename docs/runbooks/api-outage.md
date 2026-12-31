@@ -22,3 +22,5 @@ kubectl -n loan-risk logs deploy/lrr-api --tail=100 | jq 'select(.level!="INFO")
 ## Validate
 
 Probes green, error rate < 1%, p95 < 500 ms, incident updated and closed.
+
+<!-- SPDX-License-Identifier: MIT -->

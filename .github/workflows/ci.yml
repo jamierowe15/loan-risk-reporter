@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 name: CI
 
 on:
@@ -115,3 +116,4 @@ jobs:
         with: { python-version: "3.14" }
       - run: pip install pyyaml
       - run: python scripts/verify_capabilities.py
+      - run: python scripts/check_links.py

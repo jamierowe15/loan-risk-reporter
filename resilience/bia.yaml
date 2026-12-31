@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 # Business impact analysis: recovery objectives per service, ordered by tier.
 # The drills in resilience/drills.py and the chaos test prove these numbers on every run.
 services:

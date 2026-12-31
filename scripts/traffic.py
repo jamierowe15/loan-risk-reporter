@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Synthetic traffic for a running API: realistic mix of good, unauthorised and not-found calls.
 
 python scripts/traffic.py http://127.0.0.1:8000 --requests 300

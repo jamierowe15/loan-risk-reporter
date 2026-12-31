@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 apiVersion: 1
 providers:
   - name: loan-risk

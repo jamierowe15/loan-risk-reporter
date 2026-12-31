@@ -23,3 +23,5 @@ flowchart LR
 On the mainframe side, the landing zone is the `&SYSUID..LRR.LOANS` data set that
 `LRRBATCH` reads; on Azure it is the `landing` container in the data lake (see
 [Azure landing zone](../cloud/azure.md)).
+
+<!-- SPDX-License-Identifier: MIT -->

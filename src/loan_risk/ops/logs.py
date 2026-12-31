@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Log analysis over the API's structured JSON logs - the same questions a Splunk search answers.
 
 Equivalent SPL:  index=lrr msg=request | stats count, perc95(latency_ms) by path, status

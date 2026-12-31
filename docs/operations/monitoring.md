@@ -37,3 +37,5 @@ lrr logs out/api.log --out out/logs_analysis.json
 Availability objective **99.5%** of probes. The error budget is the 0.5% allowed to fail;
 `lrr health` reports how much is left. When it is gone, releases pause and reliability work
 comes first.
+
+<!-- SPDX-License-Identifier: MIT -->

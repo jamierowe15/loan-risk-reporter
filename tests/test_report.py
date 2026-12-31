@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 from loan_risk.report import to_markdown
 
 

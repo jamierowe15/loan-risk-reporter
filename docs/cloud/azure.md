@@ -18,3 +18,5 @@ so no cloud password is ever stored.
 az group create -n rg-lrr-dev -l canadacentral
 az deployment group what-if -g rg-lrr-dev -f infra/azure/main.bicep -p infra/azure/main.parameters.json
 ```
+
+<!-- SPDX-License-Identifier: MIT -->

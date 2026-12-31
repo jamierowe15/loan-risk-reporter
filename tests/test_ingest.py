@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 from loan_risk.ingest import ingest, parse_fixed, read_any, to_fixed
 from loan_risk.models import validate_row
 

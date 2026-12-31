@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Command-line entry point: `lrr <command>`."""
 
 from __future__ import annotations

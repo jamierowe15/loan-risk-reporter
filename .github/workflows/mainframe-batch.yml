@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 name: Mainframe nightly network (LRRNIGHT)
 
 # The CA-7 job network from mainframe/schedule/ca7-jobflow.yaml expressed as dependent

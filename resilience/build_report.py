@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Combine drill results, the Kubernetes chaos test and the BIA into one resilience report."""
 
 from __future__ import annotations

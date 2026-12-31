@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: MIT
 -- Read-only queries for production-support triage.
 -- Run as the lrr_readonly role (see resilience/postgres/roles.sql): SELECT only, no writes.
 

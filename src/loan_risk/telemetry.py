@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Structured JSON logging and Prometheus metrics (the signals Splunk/Dynatrace/Datadog ingest)."""
 
 from __future__ import annotations

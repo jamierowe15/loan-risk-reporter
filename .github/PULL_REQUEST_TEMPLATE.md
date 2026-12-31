@@ -17,3 +17,5 @@
 - [ ] Code reviewed
 - [ ] CI green
 - [ ] CHANGELOG updated
+
+<!-- SPDX-License-Identifier: MIT -->

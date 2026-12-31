@@ -25,3 +25,5 @@ sequenceDiagram
 
 This is a design reference; the platform's own hand-off between batch and API is the
 database and the `POST /api/v1/batch/run` endpoint.
+
+<!-- SPDX-License-Identifier: MIT -->

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 name: 🔎 Problem record
 description: Root-cause investigation for recurring or major incidents (ITIL problem management)
 title: "[PRB] "

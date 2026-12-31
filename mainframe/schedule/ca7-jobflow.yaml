@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 # Nightly loan-risk batch, modelled on a CA-7 job network.
 # On z/OS: jobs are defined in CA-7 (DB.1) with triggers (DB.2) and the same
 # predecessor rules. Off-host: tools/ca7_sim.py runs this file job by job, and

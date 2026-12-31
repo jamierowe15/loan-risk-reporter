@@ -26,3 +26,5 @@ Next update 15:05 ET or sooner if status changes.
 - Post-restoration validation: probes green, reconciliation 0 breaks, no new rejects
 - Incident timeline in the record; problem record opened for P1/P2
 - Post-incident review within 5 business days: what happened, what helped, what we change
+
+<!-- SPDX-License-Identifier: MIT -->

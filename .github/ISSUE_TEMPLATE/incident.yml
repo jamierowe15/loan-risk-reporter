@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 name: 🚨 Incident
 description: Service is down or degraded (ITIL incident management)
 title: "[INC] "

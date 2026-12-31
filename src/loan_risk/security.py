@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Identity and access: JWT bearer tokens (OIDC-style), role-based access, SCIM 2.0 provisioning.
 
 In production an identity provider (e.g. Microsoft Entra ID via OIDC/SAML) issues the token and a

@@ -39,3 +39,5 @@ The COBOL program applies the same checks, which the reconciliation step proves.
 
 !!! note "Illustrative parameters"
     The PD and LGD tables are illustrative round numbers, not calibrated estimates.
+
+<!-- SPDX-License-Identifier: MIT -->

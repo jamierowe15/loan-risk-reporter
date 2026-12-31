@@ -23,3 +23,5 @@ flowchart BT
   API --> DASH[Dashboard]
   API --> AI[AI analyst]
 ```
+
+<!-- SPDX-License-Identifier: MIT -->

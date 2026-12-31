@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 name: Run on z/OS (IBM Z Xplore)
 
 # Optional: compiles LNRISK and runs LRRBATCH on a real z/OS system through Zowe CLI

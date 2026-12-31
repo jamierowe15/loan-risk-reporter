@@ -22,3 +22,5 @@ The acceptance criteria became `test_concentration_breach_detected` in `tests/te
 
 - Code reviewed · tests written and green in CI · docs and CHANGELOG updated
 - Deployed by the pipeline and visible on the dashboard
+
+<!-- SPDX-License-Identifier: MIT -->

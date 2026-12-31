@@ -11,3 +11,5 @@ someone's private information, or any conduct that would be inappropriate in a p
 **Enforcement:** report concerns privately to the maintainer through the contact on the
 [GitHub profile](https://github.com/jamierowe15). Reports are handled confidentially, and the
 maintainer may remove content or contributors that break this code.
+
+<!-- SPDX-License-Identifier: MIT -->

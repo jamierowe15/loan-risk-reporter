@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Expected-loss engine.
 
 Expected Loss (EL) = PD x LGD x EAD

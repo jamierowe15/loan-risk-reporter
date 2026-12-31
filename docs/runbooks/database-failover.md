@@ -13,3 +13,5 @@
    `kubectl -n loan-risk rollout restart deploy/lrr-api`.
 6. **Validate:** `/ready` returns 200; `SELECT COUNT(*) FROM loans` matches the last run log.
 7. **Rebuild a new replica** from the new primary - you have no redundancy until you do.
+
+<!-- SPDX-License-Identifier: MIT -->

@@ -291,3 +291,4 @@
                MOVE 16 TO RETURN-CODE
                STOP RUN
            END-IF.
+      * SPDX-License-Identifier: MIT

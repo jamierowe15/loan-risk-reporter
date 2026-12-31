@@ -32,3 +32,4 @@
            05  LR-MAT-DATE   REDEFINES LR-MAT-DATE-X
                                        PIC 9(08).
            05  FILLER                  PIC X(01).
+      * SPDX-License-Identifier: MIT
